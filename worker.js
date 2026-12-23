@@ -1,17 +1,25 @@
-// Entrega los datos de instalación de cada barbería, para que el ícono guardado lleve su nombre.
+// Entrega el nombre y el ícono con que cada barbería se guarda en la pantalla de inicio.
 // El resto del sitio son archivos estáticos y no pasa por aquí.
-const icons = [['192', 'any'], ['512', 'any'], ['512', 'maskable']].map(([s, purpose]) => ({ src: `/img/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose }));
+const own = [['192', 'any'], ['512', 'any'], ['512', 'maskable']].map(([s, purpose]) => ({ src: `/img/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose }));
+const no = () => new Response('No encontrado', { status: 404 });
+const rpc = async (env, fn, slug) => {
+  const r = await fetch(`${env.SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: env.SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error('Sin respuesta'); return r.json();
+};
 export default {
   async fetch(req, env) {
-    const slug = new URL(req.url).pathname.match(/^\/app\/([a-z0-9-]{1,60})\.webmanifest$/)?.[1];
-    if (!slug || !['GET', 'HEAD'].includes(req.method)) return new Response('No encontrado', { status: 404 });
-    let s, ok = false;
-    try {
-      const r = await fetch(env.SB_URL + '/rest/v1/rpc/ag_shop', { method: 'POST', headers: { apikey: env.SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(5000) });
-      ok = r.ok; if (ok) s = await r.json();
-    } catch { }
-    if (ok && !s) return new Response('No encontrado', { status: 404 });
+    if (!['GET', 'HEAD'].includes(req.method)) return no();
+    const [, slug, v] = new URL(req.url).pathname.match(/^\/app\/([a-z0-9-]{1,60})(?:\.webmanifest|\/([0-9a-f]{8})\.png)$/) || [];
+    if (!slug) return no();
+    if (v) {
+      let d; try { d = await rpc(env, 'ag_icon', slug); } catch { return new Response('Intenta de nuevo', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+      if (!d) return no();
+      return new Response(Uint8Array.from(atob(d.split(',')[1]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
+    }
+    let s, ok = true; try { s = await rpc(env, 'ag_shop', slug); } catch { ok = false; }
+    if (ok && !s) return no();
     const name = s?.name || 'Mi barbería', url = '/?b=' + slug, color = s?.color || '#101113';
+    const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `/app/${slug}/${s.icon_v}.png`, sizes: '256x256', type: 'image/png', purpose })) : own;
     return new Response(JSON.stringify({ id: url, name, short_name: name, lang: 'es-CL', start_url: url, scope: '/', display: 'standalone', background_color: color, theme_color: color, icons }),
       { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': ok ? 'public, max-age=300' : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   }

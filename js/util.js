@@ -93,6 +93,22 @@ export async function shrink(file, size, max, square) {
   }
   throw new Error('Usa una imagen más liviana.');
 }
+// Ícono cuadrado para la pantalla de inicio: recorta el borde vacío del logo y lo centra dejando aire para las esquinas redondeadas
+export async function appIcon(src, color) {
+  const i = new Image(); i.src = src; await i.decode();
+  const S = 256, k = Math.min(1, 512 / Math.max(i.naturalWidth, i.naturalHeight)), w = Math.max(1, Math.round(i.naturalWidth * k)), h = Math.max(1, Math.round(i.naturalHeight * k));
+  const a = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = a.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, at = (p, q) => d.subarray((q * w + p) * 4, (q * w + p) * 4 + 4), far = (m, n) => Math.max(...[0, 1, 2, 3].map(j => Math.abs(m[j] - n[j])));
+  const C = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)], clear = C.some(c => c[3] < 128), flat = clear || C.every(c => far(c, C[0]) < 24);
+  const o = Object.assign(document.createElement('canvas'), { width: S, height: S }), y = o.getContext('2d'); y.imageSmoothingQuality = 'high';
+  y.fillStyle = clear || !flat ? color : `rgb(${C[0][0]},${C[0][1]},${C[0][2]})`; y.fillRect(0, 0, S, S);
+  if (!flat) { const f = S / Math.min(w, h); y.drawImage(a, (S - w * f) / 2, (S - h * f) / 2, w * f, h * f); return o.toDataURL('image/png'); } // una foto llena todo el ícono
+  let l = w, t = h, r = -1, b = -1;
+  for (let q = 0; q < h; q++) for (let p = 0; p < w; p++) { const c = at(p, q); if (clear ? c[3] > 24 : far(c, C[0]) > 24) { if (p < l) l = p; if (p > r) r = p; if (q < t) t = q; if (q > b) b = q; } }
+  if (r < 0) { l = t = 0; r = w - 1; b = h - 1; }
+  const W = r - l + 1, H = b - t + 1, f = Math.min(S * .76 / Math.max(W, H), S * .9 / Math.hypot(W, H));
+  y.drawImage(a, l, t, W, H, (S - W * f) / 2, (S - H * f) / 2, W * f, H * f); return o.toDataURL('image/png');
+}
 // La tarjeta wallet de fidelización: la misma en el celular del cliente y en el panel
 export function walletCard(c, shop) {
   const need = shop.stamps_need, n = Math.min(c.stamps, need), full = c.stamps >= need;

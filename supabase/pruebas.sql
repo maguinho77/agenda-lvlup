@@ -111,6 +111,11 @@ select pg_temp.fails($$select ag_pay_start(pg_temp.g('p1')::jsonb->>'token','mp'
 reset role; set role authenticated; select pg_temp.fails($$select ag_paid((pg_temp.g('p1')::jsonb->>'id')::uuid,false)$$,'en línea');
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_gateway(pg_temp.g('z')::uuid,'mp',false)$$,'No tienes acceso');
 select pg_temp.como('00000000-0000-0000-0000-000000000001');
+-- Ícono
+select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA'); select pg_temp.ok(ag_icon('el-filo')='data:image/png;base64,AAAA' and length(ag_shop('el-filo')->>'icon_v')=8,'el ícono queda guardado');
+select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:text/html;base64,AAAA')$$,'No pudimos crear');
+select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA')$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','data:image/png;base64,BBBB'); select pg_temp.ok(ag_icon('el-filo') is null and ag_shop('el-filo')->>'icon_v'='','al cambiar el logo el ícono viejo deja de usarse');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);

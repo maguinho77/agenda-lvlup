@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, pic, shrink } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, pic, shrink, appIcon } from './util.js';
 import { api, auth, pay } from './api.js';
 import { resetDemo } from './demo.js';
 import { refreshShop } from './main.js';
@@ -20,7 +20,7 @@ export async function panel(el, h, slug) {
     P = null; view = 'plataforma'; theme({}); root.innerHTML = `<div class="top"><div class="in bar2"><span class="lc" role="img" aria-label="Level Cutz"></span><button data-act="out">Cerrar sesión</button></div><div class="pole"></div></div><main class="main" id="v" style="margin:0 auto"></main>`; return plataforma();
   }
   const cur = me.shops.find(s => s.id === store.get('biz')) || me.shops.find(s => s.slug === slug) || me.shops[0];
-  P = await api('ag_panel', { p_biz: cur.id }); theme(P); day ??= nowIn(P.tz).d; view = VIEWS[h.slice(6)] ? h.slice(6) : 'agenda'; if (view === 'plataforma' && !me.platform) view = 'agenda';
+  P = await api('ag_panel', { p_biz: cur.id }); theme(P); fixIcon(); day ??= nowIn(P.tz).d; view = VIEWS[h.slice(6)] ? h.slice(6) : 'agenda'; if (view === 'plataforma' && !me.platform) view = 'agenda';
   root.innerHTML = `<div class="mtop">${me.shops.length > 1 ? `<select data-act="shop" aria-label="Cambiar de barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : `<span class="big">${esc(P.name)}</span>`}<span>${me.platform ? '<a href="#panel-plataforma">Barberías</a>' : ''}<a href="#reservar">Reservas</a><button data-act="out">Salir</button></span></div>
   <div class="pn"><aside class="side">${pic(P.logo, 'logo', P.name)}<div class="big">${esc(P.name)}</div><nav aria-label="Panel">${NAV.map(([id, i, l]) => `<a href="#panel-${id}"${id === view ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`).join('')}</nav><div class="sp"></div>
   ${me.shops.length > 1 ? `<select data-act="shop" aria-label="Barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}${me.platform ? '<a class="lk" href="#panel-plataforma">Barberías de la plataforma</a>' : ''}<a class="lk" href="#reservar">Ver página de reservas</a><button class="lk" data-act="out">Cerrar sesión</button></aside><main class="main" id="v"></main></div>`;
@@ -38,6 +38,11 @@ async function news() {
 const go = (h, slug) => location.hash === '#' + h ? panel(root, h, slug) : (location.hash = h);
 let ac; addEventListener('pointerdown', () => { try { ac ??= new AudioContext(); } catch { } }, { once: true });
 function beep() { if (!ac) return; [660, 880].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .16; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .16); }); }
+// Crea el ícono de la pantalla de inicio cuando el logo es nuevo o cambió. Si falla, se usa el de Level Cutz
+let icoTry; async function fixIcon() {
+  const p = P; if (DEMO || !p || p.role !== 'owner' || !p.logo || p.icon_v || icoTry === p.id + p.logo + p.color) return; icoTry = p.id + p.logo + p.color;
+  try { await api('ag_save_icon', { p_biz: p.id, p_png: await appIcon(p.logo, p.color) }); refreshShop(); } catch { }
+}
 const reload = async () => { P = await api('ag_panel', { p_biz: P.id }); theme(P); refreshShop(); };
 
 /* ───── Acceso ───── */
@@ -266,7 +271,7 @@ const acts = {
   sp2: (b, v) => run(b, async () => { await api('ag_save_pay', biz({ p_deposit: +v.d, p_info: v.i, p_review: v.r })); await saved(); }), ld: b => confirmBox('Quitar interesado', 'Se borra este contacto de la lista.', 'Quitar', async () => { await api('ag_lead_done', { p_id: b.dataset.id }); await plataforma(); }),
   lg: i => run(i, async () => { if (!i.files[0]) return; br.logo = await shrink(i.files[0], 320, 88000); redraw(); }), lgx: () => { br.logo = ''; redraw(); },
   pal: b => { br.color = b.dataset.a; br.accent = b.dataset.b; redraw(); }, col: i => { br[i.dataset.k] = i.value; theme(br); $$('.pal').forEach(e => e.setAttribute('aria-pressed', br.color === e.dataset.a && br.accent === e.dataset.b)); },
-  mk: b => run(b, async () => { const x = { ...br }; await api('ag_save_brand', biz({ p_color: x.color, p_accent: x.accent, p_logo: x.logo })); await reload(); refreshShop(); ajustes(); const s = $('.side'); s.querySelector(':scope>.logo')?.remove(); s.insertAdjacentHTML('afterbegin', pic(P.logo, 'logo', P.name)); toast('Marca guardada.'); }),
+  mk: b => run(b, async () => { const x = { ...br }; await api('ag_save_brand', biz({ p_color: x.color, p_accent: x.accent, p_logo: x.logo })); await reload(); await fixIcon(); refreshShop(); ajustes(); const s = $('.side'); s.querySelector(':scope>.logo')?.remove(); s.insertAdjacentHTML('afterbegin', pic(P.logo, 'logo', P.name)); toast('Marca guardada.'); }),
   inv: b => run(b, async () => { await api('ag_invite', { p_barber: b.dataset.id }); await reload(); const x = P.barbers.find(y => y.id === b.dataset.id), u = (DEMO ? 'https://tu-sitio.cl/' : location.origin + location.pathname) + '#crear', t = `Hola ${x.name}, crea tu acceso al panel de ${P.name} en ${u} con este código: ${x.invite}`; modal('Acceso para ' + x.name, `<p>Con este código crea su cuenta y ve la agenda. Sirve una sola vez.</p><p class="big" style="font-size:34px">${esc(x.invite)}</p><div class="row"><button class="btn" data-act="cp">Copiar mensaje</button><a class="btn alt" href="${wa('', t)}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>`, { cp: () => copy(t) }); }),
   cpl: () => copy(baseUrl(P.slug)), png: () => { const s = $('#sq1 svg').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000"'), i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1000; c.getContext('2d').drawImage(i, 0, 0, 1000, 1000); c.toBlob(b => download('qr-reservas.png', b)); }; i.src = 'data:image/svg+xml,' + encodeURIComponent(s); },
   reset: () => confirmBox('Reiniciar datos de ejemplo', 'Se borra lo que probaste y vuelve la barbería de ejemplo.', 'Reiniciar', async () => { resetDemo(); refreshShop(); setTimeout(() => location.hash = 'reservar'); }),
