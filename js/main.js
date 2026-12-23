@@ -3,7 +3,13 @@ import { api } from './api.js';
 import { cliente } from './cliente.js';
 import { panel } from './panel.js';
 const app = $('#app'), qs = new URLSearchParams(location.search);
-export const slug = DEMO ? 'el-filo' : (qs.get('b') || CFG.slug || store.get('slug') || '');
+// Si la barbería cambió de link, el antiguo sigue sirviendo y se conserva el perfil guardado en el celular
+function mudado(b) {
+  const n = (CFG.mudados || {})[b]; if (!n) return b;
+  for (const k of ['card-', 'appts-', 'guest-', 'push-']) { const v = store.get(k + b); if (v && !store.get(k + n)) store.set(k + n, v); store.set(k + b, null); }
+  store.set('slug', n); if (qs.get('b')) { const u = new URL(location.href); u.searchParams.set('b', n); history.replaceState(null, '', u); } return n;
+}
+export const slug = DEMO ? 'el-filo' : mudado(qs.get('b') || CFG.slug || store.get('slug') || '');
 let shop, seq = 0;
 // Nombre y dirección con que se guarda en la pantalla de inicio: los de la barbería, o los generales en el panel
 function homeApp(s) {

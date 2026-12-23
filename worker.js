@@ -11,6 +11,7 @@ export default {
     if (!['GET', 'HEAD'].includes(req.method)) return no();
     const [, slug, v] = new URL(req.url).pathname.match(/^\/app\/([a-z0-9-]{1,60})(?:\.webmanifest|\/([0-9a-f]{8})\.png)$/) || [];
     if (!slug) return no();
+    if (slug === '807studio') return Response.redirect(new URL(req.url.replace('/807studio', '/307studio')), 302); // link antiguo de 307 Studio
     if (v) {
       let d; try { d = await rpc(env, 'ag_icon', slug); } catch { return new Response('Intenta de nuevo', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
       if (!d) return no();
