@@ -45,7 +45,7 @@ Deno.serve(async () => {
         try {
           const text = JSON.stringify({ title: x.title, body: x.body, url: x.url, tag: x.tag, icon: x.icon, shop: x.shop });
           const r = await fetch(x.endpoint, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000), body: await seal(text, x.p256dh, x.auth) as J,
-            headers: { Authorization: await vapid(k, new URL(x.endpoint).origin), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: x.kind === "promo" ? "43200" : "86400", Urgency: x.kind === "promo" ? "normal" : "high" } });
+            headers: { Authorization: await vapid(k, new URL(x.endpoint).origin), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: x.kind === "soon" ? "2700" : x.kind === "promo" ? "43200" : "86400", Urgency: x.kind === "promo" ? "normal" : "high" } });
           await r.body?.cancel();
           if (r.ok) ok++; else { bad++; console.error("push", new URL(x.endpoint).host, r.status); if (r.status === 404 || r.status === 410) gone.push(x.id); }
         } catch (e) { bad++; console.error("push", String(e)); }
