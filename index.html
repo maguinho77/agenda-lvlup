@@ -22,6 +22,9 @@ if(location.hostname==="maguinho77.github.io")location.replace("https://agenda-l
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="js/config.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script type="module" src="js/main.js"></script>
+<script>/* Si justo se está publicando una versión nueva y falta un archivo, recarga sola una vez */
+function otra(){try{if(Date.now()-(+sessionStorage.otra||0)<60000)return;sessionStorage.otra=Date.now()}catch(e){return}setTimeout(function(){location.reload()},2000)}
+addEventListener('error',function(e){if(/export|module/i.test(e.message||''))otra()})</script>
+<script type="module" src="js/main.js" onerror="otra()"></script>
 </body>
 </html>
