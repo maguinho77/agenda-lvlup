@@ -9,11 +9,11 @@ let S, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748
 const save = () => store.set('demo', S);
 function start() {
   const today = nowIn().d, wk = (f, t, off = [0]) => [1, 2, 3, 4, 5, 6, 0].filter(d => !off.includes(d)).flatMap(d => [{ dow: d, from: f, to: 840 }, { dow: d, from: 900, to: d === 6 ? 1080 : t }]);
-  S = store.get('demo');
+  S = store.get('demo'); if (S && S.biz.mp_on === undefined) Object.assign(S.biz, { mp_on: true, flow_on: true, pay_local: true });
   if (!S) {
     const sv = (id, name, description, price, duration, sort) => ({ id, name, description, price, duration, sort, gives_stamp: true, active: true });
     S = {
-      biz: { id: 'z', slug: 'el-filo', name: 'Barbería El Filo', about: 'Cortes clásicos y degradados en el barrio, con hora o por orden de llegada.', address: 'Av. Italia 1450, Providencia', phone: '56912345678', instagram: 'barberiaelfilo', tz: 'America/Santiago', slot_step: 30, min_notice: 60, max_days: 30, cancel_hours: 2, stamps_on: true, stamps_need: 10, reward: 'Corte gratis', active: true },
+      biz: { id: 'z', slug: 'el-filo', name: 'Barbería El Filo', about: 'Cortes clásicos y degradados en el barrio, con hora o por orden de llegada.', address: 'Av. Italia 1450, Providencia', phone: '56912345678', instagram: 'barberiaelfilo', tz: 'America/Santiago', slot_step: 30, min_notice: 60, max_days: 30, cancel_hours: 2, stamps_on: true, stamps_need: 10, reward: 'Corte gratis', active: true, mp_on: true, flow_on: true, pay_local: true },
       services: [sv('s1', 'Corte', 'Corte a tijera o máquina, con lavado', 12000, 30, 1), sv('s2', 'Corte + barba', 'Corte completo y arreglo de barba', 18000, 60, 2), sv('s3', 'Barba', 'Perfilado con navaja y toalla caliente', 8000, 30, 3), sv('s4', 'Perfilado', 'Contornos, cejas y nuca', 5000, 15, 4), sv('s5', 'Corte niño', 'Hasta 10 años', 9000, 30, 5)],
       barbers: [{ id: 'b1', name: 'Nico', bio: 'Degradados y diseños', service_ids: null, active: true, sort: 1, commission: 50, hours: wk(600, 1200) }, { id: 'b2', name: 'Leo', bio: 'Tijera y cortes clásicos', service_ids: null, active: true, sort: 2, commission: 45, hours: wk(600, 1140, [0, 1]) }, { id: 'b3', name: 'Vale', bio: 'Barbas y navaja', service_ids: ['s1', 's2', 's3', 's4'], active: true, sort: 3, commission: 45, hours: wk(660, 1200, [0, 3]) }],
       customers: [['Matías Rojas', 7, 'BB-K7QX21'], ['Diego Fuentes', 3, 'BB-P3ZA58'], ['Tomás Araya', 10, 'BB-M4RT07'], ['Benjamín Soto', 5, 'BB-X8LD33'], ['Joaquín Vera', 1, 'BB-C2HN64'], ['Ignacio Pino', 9, 'BB-V6QS19'], ['Lucas Morales', 2, 'BB-J5WE80'], ['Felipe Castro', 6, 'BB-T1BK42'], ['Martín Silva', 4, 'BB-R9GY75'], ['Andrés Muñoz', 8, 'BB-H3FU26'],
@@ -40,7 +40,7 @@ function start() {
 const clash = (b, d, m, dur, skip) => S.appts.some(a => a.barber_id === b && a.id !== skip && /confirmed|done/.test(a.status) && abs(a.d, a.m) < abs(d, m + dur) && abs(a.d, a.m + a.dur) > abs(d, m));
 function put({ barber_id, s, c, d, m, status = 'confirmed', notes = '', source = 'web' }, quiet) {
   if (clash(barber_id, d, m, s.duration)) { if (quiet) return; fail('Se topa con otra hora de ese barbero.'); }
-  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, deposit: source === 'web' && !quiet ? Math.min(s.price, S.biz.deposit || 0) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
+  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, paid_amount: 0, deposit: source === 'web' && !quiet ? (S.biz.pay_local === false ? s.price : Math.min(s.price, S.biz.deposit || 0)) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
 }
 const J = a => ({ ...a, barber: S.barbers.find(b => b.id === a.barber_id)?.name });
 function free(sid, bid, d, skip) {
@@ -65,10 +65,11 @@ const live = e => !S.events.some(v => v.voids === e.id);
 const voidEv = e => { const c = C(e.c); if (e.kind === 'stamp' && c.stamps < 1) fail('Ese sello ya se usó en un canje. Deshaz primero el canje.'); ev(c, 'void', -e.qty, 'Anulado: ' + e.label, { voids: e.id, appt: e.appt }); };
 const C = id => S.customers.find(c => c.id === id) || fail('No encontramos ese cliente.');
 const byTok = t => S.appts.find(a => a.token === t);
+const mine2 = t => byTok(t) || fail('No encontramos esa reserva.');
 const mine = t => { const a = byTok(t) || fail('No encontramos esa reserva.'); if (a.status !== 'confirmed') fail('Esta reserva ya no se puede cambiar.'); if (abs(a.d, a.m) < now() + S.biz.cancel_hours * 60) fail(`Faltan menos de ${S.biz.cancel_hours} horas. Llama a la barbería para cambiarla.`); return a; };
 const upsert = (list, p, def) => { if (p.id) Object.assign(list.find(x => x.id === p.id), p); else list.push({ ...def, ...p, id: rid(), sort: list.length + 1 }); };
 const F = {
-  ag_shop: ({ p_slug }) => p_slug !== S.biz.slug ? null : { ...S.biz, services: S.services.filter(s => s.active), barbers: S.barbers.filter(b => b.active), hours: [0, 1, 2, 3, 4, 5, 6].map(w => { const h = S.barbers.filter(b => b.active).flatMap(b => b.hours.filter(h => h.dow === w)); return h.length && { dow: w, from: Math.min(...h.map(x => x.from)), to: Math.max(...h.map(x => x.to)) }; }).filter(Boolean) },
+  ag_shop: ({ p_slug }) => p_slug !== S.biz.slug ? null : { ...S.biz, mp: S.biz.mp_on, flow: S.biz.flow_on, pay_local: S.biz.pay_local !== false, services: S.services.filter(s => s.active), barbers: S.barbers.filter(b => b.active), hours: [0, 1, 2, 3, 4, 5, 6].map(w => { const h = S.barbers.filter(b => b.active).flatMap(b => b.hours.filter(h => h.dow === w)); return h.length && { dow: w, from: Math.min(...h.map(x => x.from)), to: Math.max(...h.map(x => x.to)) }; }).filter(Boolean) },
   ag_days: ({ p_service, p_barber, p_from, p_n, p_token }) => Object.fromEntries(Array.from({ length: p_n }, (_, i) => addDays(p_from, i)).map(d => [d, new Set(free(p_service, p_barber, d, byTok(p_token)?.id).map(x => x.m)).size])),
   ag_slots: ({ p_service, p_barber, p_d, p_token }) => [...new Set(free(p_service, p_barber, p_d, byTok(p_token)?.id).map(x => x.m))].sort((a, b) => a - b),
   ag_book: p => {
@@ -85,8 +86,11 @@ const F = {
   ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: S.services.find(s => s.id === p.p_service).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
   ag_waits: () => (S.waits || []).filter(w => w.d >= nowIn().d).sort((a, b) => a.d < b.d ? -1 : 1), ag_wait_done: ({ p_id }) => { S.waits = S.waits.filter(w => w.id !== p_id); },
   ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
-  ag_paid: ({ p_id, p_on }) => { S.appts.find(a => a.id === p_id).paid = p_on; },
-  ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5) fail('Escribe cómo pagar el abono: datos de transferencia o un link de pago.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
+  ag_paid: ({ p_id, p_on }) => { const a = S.appts.find(a => a.id === p_id); if (a.provider) fail('Este pago se confirmó en línea y no se puede cambiar a mano.'); a.paid = p_on; a.paid_amount = p_on ? a.deposit : 0; },
+  ag_demo_pay: b => { if (b.action !== 'start') return { ok: true, paid: false }; const a = mine2(b.token); a.paid_amount = b.full ? a.price : a.deposit; a.paid = true; a.provider = b.provider; return { demo: true }; },
+  ag_save_gateway: p => { if (p.p_on && String(p.p_key || '').trim().length < 10) fail(p.p_provider === 'mp' ? 'Pega el Access Token de Mercado Pago.' : 'Pega la API Key de Flow.'); S.biz[p.p_provider + '_on'] = p.p_on; if (!S.biz.mp_on && !S.biz.flow_on) S.biz.pay_local = true; },
+  ag_save_paylocal: ({ p_on }) => { if (!p_on && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta Mercado Pago o Flow antes de quitar el pago en el local.'); S.biz.pay_local = p_on; },
+  ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5 && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta una forma de pago en línea o escribe tus datos de transferencia.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
   ag_transfer: () => rid().slice(0, 12).toUpperCase(), ag_leads_list: () => [], ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
   ag_news: ({ p_since }) => ({ at: Date.now(), items: p_since ? S.appts.filter(a => a.source === 'web' && a.status === 'confirmed' && a.made > p_since).map(a => ({ ...J(a), name: C(a.customer_id).name })) : [] }),
   ag_cancel: ({ p_token }) => { mine(p_token).status = 'cancelled'; },

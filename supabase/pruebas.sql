@@ -6,7 +6,7 @@ create function pg_temp.ok(c boolean, n text) returns void language plpgsql as $
 create function pg_temp.como(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub',u,false) $$;
 insert into auth.users(id) values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
 insert into ag_codes(code,kind,platform) values ('AAAA','shop',true),('BBBB','shop',false);
-create temp table v(k text primary key, x text); grant all on v to anon, authenticated;
+create temp table v(k text primary key, x text); grant all on v to anon, authenticated, service_role;
 insert into v values ('d',((now() at time zone 'America/Santiago')::date + (8-extract(dow from (now() at time zone 'America/Santiago')))::int)::text); -- próximo lunes
 set role authenticated;
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 'z',ag_use_code('aaaa','El Filo','el-filo','Nico');
@@ -73,7 +73,7 @@ select pg_temp.ok(jsonb_array_length(ag_news(pg_temp.g('z')::uuid,now()-interval
 select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#C9A227','data:image/png;base64,AAAA'); select pg_temp.ok(ag_shop('el-filo')->>'accent'='#c9a227','marca guardada');
 select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'red','#c9a227','')$$,'Revisa los colores'); select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','data:image/svg+xml;base64,AAAA')$$,'logo'); select pg_temp.fails($$select ag_save_photo(pg_temp.g('b')::uuid,'https://x.com/a.png')$$,'foto');
 select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','')$$,'Solo el dueño'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
-select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,3000,'','')$$,'cómo pagar'); select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,0,'','javascript:x')$$,'https');
+select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,3000,'','')$$,'Conecta una forma'); select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,0,'','javascript:x')$$,'https');
 select ag_save_pay(pg_temp.g('z')::uuid,3000,'Banco X 123','https://g.page/r/a'); select pg_temp.ok(ag_shop('el-filo')->>'deposit'='3000' and not ag_shop('el-filo') ? 'pay_info','abono visible, datos de pago no');
 reset role; set role anon; insert into v select 'pa',ag_book('el-filo',pg_temp.g('s')::uuid,pg_temp.g('b')::uuid,pg_temp.g('d')::date,1140,'Pepe','933334444','',true)::text;
 select pg_temp.ok(ag_appt(pg_temp.g('pa')::jsonb->>'token')->>'pay_info'='Banco X 123','quien reservó ve cómo pagar'); select pg_temp.fails($$select ag_paid((pg_temp.g('pa')::jsonb->>'id')::uuid,true)$$,'permission denied');
@@ -92,6 +92,25 @@ select pg_temp.ok(jsonb_array_length(ag_waits(pg_temp.g('z')::uuid))=0,'eliminar
 select ag_admin_active(pg_temp.g('z')::uuid,false); select pg_temp.fails($$select ag_book('el-filo',pg_temp.g('s')::uuid,null,pg_temp.g('d')::date,900,'Beto','987654321','',true)$$,'en pausa');
 select ag_admin_active(pg_temp.g('z')::uuid,true); select ag_revoke(pg_temp.g('b2')::uuid); select ag_customer_delete(pg_temp.g('c')::uuid);
 select pg_temp.ok(ag_my(pg_temp.g('a')::jsonb->>'card') is null,'cliente eliminado con su historial');
+-- Pagos
+select pg_temp.fails($$select ag_save_paylocal(pg_temp.g('z')::uuid,false)$$,'Conecta Mercado Pago'); select pg_temp.fails($$select ag_save_gateway(pg_temp.g('z')::uuid,'mp',true,'x')$$,'Access Token');
+select ag_save_gateway(pg_temp.g('z')::uuid,'mp',true,'APP_USR-clave-prueba'); select ag_save_gateway(pg_temp.g('z')::uuid,'flow',true,'FLOW-API-KEY-1','FLOW-SECRET-1',true); select ag_save_paylocal(pg_temp.g('z')::uuid,false);
+select pg_temp.ok(ag_panel(pg_temp.g('z')::uuid)::text not like '%clave-prueba%' and ag_shop('el-filo')::text not like '%SECRET%','las claves nunca se muestran');
+select pg_temp.fails($$select ag_pay_keys_for(pg_temp.g('z')::uuid,'mp')$$,'permission denied'); select pg_temp.fails($$select ag_pay_done(gen_random_uuid(),'1',1)$$,'permission denied');
+reset role; insert into v select 's9',(select id::text from ag_services where business_id=pg_temp.g('z')::uuid and name='Corte'); insert into v select 'b9',(select id::text from ag_barbers where business_id=pg_temp.g('z')::uuid and name='Nico');
+set role anon; insert into v select 'p1',ag_book('el-filo',pg_temp.g('s9')::uuid,pg_temp.g('b9')::uuid,pg_temp.g('d')::date+1,900,'Pago Uno','966667777','',true)::text;
+select pg_temp.ok(pg_temp.g('p1')::jsonb->>'deposit'='12000','sin pago en local queda por el total'); select pg_temp.fails($$select ag_pay_start('x','mp',true,'y')$$,'permission denied');
+reset role; grant all on v to service_role; set role service_role;
+select pg_temp.fails($$select ag_pay_start(pg_temp.g('p1')::jsonb->>'token','mp',true,'https://malo.com/')$$,'no están habilitados');
+insert into v select 'pg',ag_pay_start(pg_temp.g('p1')::jsonb->>'token','mp',true,'https://agenda-lvlup.lvlcutz.workers.dev/')::text;
+select pg_temp.ok(pg_temp.g('pg')::jsonb->>'amount'='12000' and pg_temp.g('pg')::jsonb->>'key'='APP_USR-clave-prueba','inicia el pago con la clave de la barbería');
+select pg_temp.fails($$select ag_pay_done((pg_temp.g('pg')::jsonb->>'id')::uuid,'55',11999)$$,'no coincide');
+select ag_pay_done((pg_temp.g('pg')::jsonb->>'id')::uuid,'55',12000); select ag_pay_done((pg_temp.g('pg')::jsonb->>'id')::uuid,'55',12000);
+reset role; select pg_temp.ok(ag_appt(pg_temp.g('p1')::jsonb->>'token')->>'paid_amount'='12000','aviso repetido no suma dos veces'); 
+select pg_temp.fails($$select ag_pay_start(pg_temp.g('p1')::jsonb->>'token','mp',true,'https://agenda-lvlup.lvlcutz.workers.dev/')$$,'ya está pagada');
+reset role; set role authenticated; select pg_temp.fails($$select ag_paid((pg_temp.g('p1')::jsonb->>'id')::uuid,false)$$,'en línea');
+select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_gateway(pg_temp.g('z')::uuid,'mp',false)$$,'No tienes acceso');
+select pg_temp.como('00000000-0000-0000-0000-000000000001');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);
@@ -100,3 +119,4 @@ select pg_temp.ok(ag_panel(pg_temp.g('z')::uuid)->>'role'='owner','el comprador 
 select pg_temp.fails($$select ag_use_code(pg_temp.g('t'))$$,'ya se usó');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); select pg_temp.fails($$select ag_panel(pg_temp.g('z')::uuid)$$,'No tienes acceso');
 select pg_temp.ok((ag_me()->>'platform')::boolean and jsonb_array_length(ag_admin()->'shops')=2,'el administrador general conserva la plataforma');
+reset role; select pg_temp.ok((select not mp_on and not flow_on and pay_local and deposit=0 and pay_info='' from ag_businesses where id=pg_temp.g('z')::uuid) and (select count(*)=0 from vault.secrets),'al traspasar se borran las claves de pago');

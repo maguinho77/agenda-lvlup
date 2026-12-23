@@ -12,7 +12,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 5px}
-input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
 textarea{padding:10px 12px;resize:vertical}
 .chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:14px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--card);margin:0}
 .btn{min-height:46px;border-radius:10px;padding:0 18px;font-weight:600;background:var(--acc);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;line-height:1.2}
@@ -26,7 +26,7 @@ dialog{border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--in
 dialog::backdrop{background:#04100ccc}
 dialog>header{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 10px;z-index:2}
 .x{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--soft);flex:none}.mbody{padding:4px 18px 20px}
-dialog :is(input:not([type=checkbox]),select,textarea){background:var(--pane)}.bigqr .qr{width:100%;border-radius:12px;display:block}
+dialog :is(input:not([type=checkbox],[type=radio]),select,textarea){background:var(--pane)}.bigqr .qr{width:100%;border-radius:12px;display:block}
 /* ── tarjeta wallet (misma del prototipo) ── */
 .card{position:relative;border-radius:22px;padding:20px;color:var(--oncard);background:radial-gradient(120% 90% at 100% 0,var(--lift) 0,var(--card) 55%,var(--deep) 100%);box-shadow:0 18px 40px -18px #0a2a23cc,inset 0 1px 0 #ffffff22;overflow:hidden}
 .card::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:18px solid color-mix(in srgb,var(--brass) 14%,#0000);pointer-events:none}
@@ -131,3 +131,4 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}.pal{display:inline-fle
 @media(max-width:760px){.brand .logo{width:60px;height:60px}.brand{gap:12px}}
 .pay{margin:0 0 16px}.done+.row{margin-top:14px}
 .bar2{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}.bar2 .big{font-size:28px;color:var(--namec)}.bar2 button{color:var(--oncard);min-height:44px}
+.how{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:4px 14px}.how legend{font-size:14px;color:var(--mut);padding:0 4px}.how .chk{margin:10px 0}.pay .btn{flex:1 1 200px}

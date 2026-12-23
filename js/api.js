@@ -22,6 +22,11 @@ async function token() {
 // Funciones públicas: no necesitan sesión
 const PUB = /^ag_(shop|days|slots|book|join|my|appt|cancel|move|confirm|wait|lead)$/;
 export const api = async (fn, args = {}) => DEMO ? demo(fn, args) : call('/rest/v1/rpc/' + fn, args, PUB.test(fn) ? null : await token());
+// Pagos en línea: la función del servidor habla con Mercado Pago y Flow
+export async function pay(body, withUser) {
+  if (DEMO) return demo('ag_demo_pay', body);
+  return call('/functions/v1/ag-pay', body, withUser ? await token() : null);
+}
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },

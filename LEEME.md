@@ -7,12 +7,22 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 - **Sitio:** https://agenda-lvlup.lvlcutz.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
 - **Panel:** https://agenda-lvlup.lvlcutz.workers.dev/#panel
 - **Clientes de una barbería:** https://agenda-lvlup.lvlcutz.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
-- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql` y la función `ag-signup`.
+- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql` y las funciones `ag-signup` y `ag-pay`.
 - El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
 ## Vender a otra barbería
 
 Panel, "Barberías de la plataforma", "Código para una barbería". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla.
+
+## Pagos con Mercado Pago y Flow
+
+Cada dueño conecta su propia cuenta en Ajustes, "Pagos y reseñas". Las claves quedan cifradas en Supabase Vault y se borran al desconectar o traspasar la barbería. Las devoluciones se hacen desde la cuenta de Mercado Pago o Flow.
+
+**Si cambias la dirección del sitio**, autorízala o los pagos no partirán (termina en `/`):
+
+```sql
+insert into ag_sites values ('https://tu-dominio.cl/');
+```
 
 ## Traspasar una barbería a su comprador
 
@@ -42,7 +52,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql` y `005_traspaso.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql` y `006_pagos.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` y `supabase/functions/ag-pay` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 
