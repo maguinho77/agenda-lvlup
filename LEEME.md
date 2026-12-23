@@ -4,9 +4,9 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 
 ## Dónde está
 
-- **Sitio:** https://agenda-lvlup.lucascaballeria30.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
-- **Panel:** https://agenda-lvlup.lucascaballeria30.workers.dev/#panel
-- **Clientes de una barbería:** https://agenda-lvlup.lucascaballeria30.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
+- **Sitio:** https://agenda-lvlup.lvlcutz.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
+- **Panel:** https://agenda-lvlup.lvlcutz.workers.dev/#panel
+- **Clientes de una barbería:** https://agenda-lvlup.lvlcutz.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
 - **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql` y la función `ag-signup`.
 - El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
