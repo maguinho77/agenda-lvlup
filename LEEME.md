@@ -2,22 +2,13 @@
 
 App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript sin compilar, con Supabase como servidor. Todo en planes gratis.
 
-## Ponerla en línea
+## Dónde está
 
-1. En GitHub crea un repositorio público, por ejemplo `agenda-lvlup`, y sube el contenido de esta carpeta (con `index.html` en la raíz).
-2. En el repositorio: Settings, Pages, Source "Deploy from a branch", rama `main`, carpeta `/ (root)`. En un par de minutos queda en `https://TU-USUARIO.github.io/agenda-lvlup/`.
-3. En Supabase, proyecto **LvL Up**, abre SQL Editor y ejecuta esto para obtener tu código de administrador general. Sirve una vez; no lo compartas:
-
-```sql
-insert into ag_codes (code, kind, platform, note)
-values (ag__newcode(), 'shop', true, 'Administrador general')
-returning code;
-```
-
-4. Abre `https://TU-USUARIO.github.io/agenda-lvlup/#crear`, escribe el código, tu correo y una contraseña, y crea la primera barbería.
-5. En Ajustes revisa servicios, precios, horarios y tarjeta. En "Link y QR" está el link para tus clientes.
-
-La base (`001_agenda.sql`, `002_mejoras.sql` y `003_marca.sql`) y la función `ag-signup` ya están instaladas en ese proyecto. `js/config.js` ya apunta a él; la clave que contiene es la pública.
+- **Sitio:** https://agenda-lvlup.lucascaballeria30.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
+- **Panel:** https://agenda-lvlup.lucascaballeria30.workers.dev/#panel
+- **Clientes de una barbería:** https://agenda-lvlup.lucascaballeria30.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
+- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql` y la función `ag-signup`.
+- El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
 ## Vender a otra barbería
 
