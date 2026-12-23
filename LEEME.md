@@ -7,12 +7,16 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 - **Sitio:** https://agenda-lvlup.lvlcutz.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
 - **Panel:** https://agenda-lvlup.lvlcutz.workers.dev/#panel
 - **Clientes de una barbería:** https://agenda-lvlup.lvlcutz.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
-- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql` y la función `ag-signup`.
+- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql` y la función `ag-signup`.
 - El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
 ## Vender a otra barbería
 
 Panel, "Barberías de la plataforma", "Código para una barbería". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla.
+
+## Traspasar una barbería a su comprador
+
+Panel, "Barberías de la plataforma", "Traspasar". El comprador entra a `#crear` con el código y crea su propia cuenta. Nunca entregues tu correo ni tu contraseña: tu cuenta controla toda la plataforma.
 
 ## Cada barbero con su acceso
 
@@ -38,7 +42,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql` y `004_vender.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql` y `005_traspaso.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 

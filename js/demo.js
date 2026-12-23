@@ -87,7 +87,7 @@ const F = {
   ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
   ag_paid: ({ p_id, p_on }) => { S.appts.find(a => a.id === p_id).paid = p_on; },
   ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5) fail('Escribe cómo pagar el abono: datos de transferencia o un link de pago.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
-  ag_leads_list: () => [], ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
+  ag_transfer: () => rid().slice(0, 12).toUpperCase(), ag_leads_list: () => [], ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
   ag_news: ({ p_since }) => ({ at: Date.now(), items: p_since ? S.appts.filter(a => a.source === 'web' && a.status === 'confirmed' && a.made > p_since).map(a => ({ ...J(a), name: C(a.customer_id).name })) : [] }),
   ag_cancel: ({ p_token }) => { mine(p_token).status = 'cancelled'; },
   ag_move: ({ p_token, p_d, p_m }) => { const a = mine(p_token); if (!free(a.service_id, a.barber_id, p_d, a.id).some(x => x.m === p_m)) fail('Esa hora ya no está disponible. Elige otra.'); a.d = p_d; a.m = p_m; a.sure = false; return J(a); },

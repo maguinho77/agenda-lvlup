@@ -92,3 +92,11 @@ select pg_temp.ok(jsonb_array_length(ag_waits(pg_temp.g('z')::uuid))=0,'eliminar
 select ag_admin_active(pg_temp.g('z')::uuid,false); select pg_temp.fails($$select ag_book('el-filo',pg_temp.g('s')::uuid,null,pg_temp.g('d')::date,900,'Beto','987654321','',true)$$,'en pausa');
 select ag_admin_active(pg_temp.g('z')::uuid,true); select ag_revoke(pg_temp.g('b2')::uuid); select ag_customer_delete(pg_temp.g('c')::uuid);
 select pg_temp.ok(ag_my(pg_temp.g('a')::jsonb->>'card') is null,'cliente eliminado con su historial');
+-- Traspaso
+select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
+select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);
+select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_use_code(pg_temp.g('t0'))$$,'venció o ya se usó'); select ag_use_code(pg_temp.g('t'));
+select pg_temp.ok(ag_panel(pg_temp.g('z')::uuid)->>'role'='owner','el comprador queda como dueño'); select pg_temp.fails($$select ag_admin()$$,'Solo el administrador');
+select pg_temp.fails($$select ag_use_code(pg_temp.g('t'))$$,'ya se usó');
+select pg_temp.como('00000000-0000-0000-0000-000000000001'); select pg_temp.fails($$select ag_panel(pg_temp.g('z')::uuid)$$,'No tienes acceso');
+select pg_temp.ok((ag_me()->>'platform')::boolean and jsonb_array_length(ag_admin()->'shops')=2,'el administrador general conserva la plataforma');

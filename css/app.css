@@ -130,3 +130,4 @@ video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:1
 input[type=color]{padding:4px;height:46px;cursor:pointer}.pal{display:inline-flex;align-items:center;gap:8px}.pal i{width:20px;height:20px;border-radius:50%;border:1px solid #0003}.pal i+i{margin-left:-14px}
 @media(max-width:760px){.brand .logo{width:60px;height:60px}.brand{gap:12px}}
 .pay{margin:0 0 16px}.done+.row{margin-top:14px}
+.bar2{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}.bar2 .big{font-size:28px;color:var(--namec)}.bar2 button{color:var(--oncard);min-height:44px}
