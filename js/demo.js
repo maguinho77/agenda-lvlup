@@ -40,7 +40,7 @@ function start() {
 const clash = (b, d, m, dur, skip) => S.appts.some(a => a.barber_id === b && a.id !== skip && /confirmed|done/.test(a.status) && abs(a.d, a.m) < abs(d, m + dur) && abs(a.d, a.m + a.dur) > abs(d, m));
 function put({ barber_id, s, c, d, m, status = 'confirmed', notes = '', source = 'web' }, quiet) {
   if (clash(barber_id, d, m, s.duration)) { if (quiet) return; fail('Se topa con otra hora de ese barbero.'); }
-  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
+  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, deposit: source === 'web' && !quiet ? Math.min(s.price, S.biz.deposit || 0) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
 }
 const J = a => ({ ...a, barber: S.barbers.find(b => b.id === a.barber_id)?.name });
 function free(sid, bid, d, skip) {
@@ -80,12 +80,14 @@ const F = {
   },
   ag_join: p => { if (!p.p_consent) fail('Falta aceptar el uso de tu nombre y teléfono.'); const [c, n] = customer(p.p_name, p.p_phone); if (!n) fail('Ese teléfono ya tiene tarjeta. Pide en la barbería que te reenvíen tu link.'); return { card: c.token }; },
   ag_my: ({ p_card }) => { const c = S.customers.find(x => x.token === p_card); return c ? { ...c, slug: S.biz.slug, appts: S.appts.filter(a => a.customer_id === c.id).map(J).sort((a, b) => abs(b.d, b.m) - abs(a.d, a.m)).slice(0, 30), events: S.events.filter(e => e.c === c.id).sort((a, b) => b.at - a.at).slice(0, 30) } : null; },
-  ag_appt: ({ p_token }) => { const a = byTok(p_token); return a ? { ...J(a), slug: S.biz.slug } : null; },
+  ag_appt: ({ p_token }) => { const a = byTok(p_token); return a ? { ...J(a), slug: S.biz.slug, pay_info: a.deposit && !a.paid && a.status === 'confirmed' ? S.biz.pay_info || '' : '' } : null; },
   ag_confirm: ({ p_token }) => { const a = byTok(p_token); if (a?.status !== 'confirmed' || abs(a.d, a.m) < now()) fail('Esta reserva ya no se puede confirmar.'); a.sure = true; },
   ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: S.services.find(s => s.id === p.p_service).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
   ag_waits: () => (S.waits || []).filter(w => w.d >= nowIn().d).sort((a, b) => a.d < b.d ? -1 : 1), ag_wait_done: ({ p_id }) => { S.waits = S.waits.filter(w => w.id !== p_id); },
   ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
-  ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
+  ag_paid: ({ p_id, p_on }) => { S.appts.find(a => a.id === p_id).paid = p_on; },
+  ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5) fail('Escribe cómo pagar el abono: datos de transferencia o un link de pago.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
+  ag_leads_list: () => [], ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
   ag_news: ({ p_since }) => ({ at: Date.now(), items: p_since ? S.appts.filter(a => a.source === 'web' && a.status === 'confirmed' && a.made > p_since).map(a => ({ ...J(a), name: C(a.customer_id).name })) : [] }),
   ag_cancel: ({ p_token }) => { mine(p_token).status = 'cancelled'; },
   ag_move: ({ p_token, p_d, p_m }) => { const a = mine(p_token); if (!free(a.service_id, a.barber_id, p_d, a.id).some(x => x.m === p_m)) fail('Esa hora ya no está disponible. Elige otra.'); a.d = p_d; a.m = p_m; a.sure = false; return J(a); },

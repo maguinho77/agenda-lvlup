@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LvL Up, agenda y tarjeta de sellos para barberías</title>
+<meta name="description" content="Tus clientes reservan solos, abonan su hora y juntan sellos para volver. Pruébalo sin registrarte.">
+<meta property="og:title" content="LvL Up para barberías"><meta property="og:description" content="Reservas en línea, abono y tarjeta de sellos en el celular. Pruébalo sin registrarte."><meta property="og:type" content="website"><meta property="og:image" content="https://maguinho77.github.io/agenda-lvlup/img/portada.png">
+<meta name="theme-color" content="#0f3d33"><link rel="icon" href="img/icon-192.png"><link rel="stylesheet" href="css/app.css">
+<style>
+.bar1{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px}.bar1 .big{font-size:30px;color:var(--brass)}.bar1 a{color:var(--oncard)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:50px;align-items:center;padding-top:40px;padding-bottom:60px}
+.hero h1{font-size:clamp(46px,7vw,84px);line-height:.96;color:#fff}.hero p{font-size:19px;max-width:44ch;margin:20px 0 26px}
+.duo{display:grid;gap:0}.duo .card{transform:rotate(-2deg);max-width:400px}.duo .ticket{position:relative;top:0;width:250px;margin:-70px 0 0 auto;transform:rotate(4deg);z-index:2}.duo .tk .t{font-size:76px}
+section.s{padding:64px 0}.s h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:26px;max-width:22ch}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px}.fl h3{font-size:25px;margin-bottom:6px}.fl p{margin:0;color:var(--mut)}
+.how{background:var(--card);color:var(--oncard)}.how h2{color:#fff}.how ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;counter-reset:n}.how li::before{counter-increment:n;content:counter(n);font:800 64px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--brass);display:block}.how b{font-size:19px;display:block;margin:6px 0}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer;min-height:30px}details p{margin:10px 0 0;color:var(--mut);max-width:60ch}
+@media(max-width:860px){.hero,.ask{grid-template-columns:minmax(0,1fr);gap:36px}.hero{padding-top:26px}.fl,.how ol{grid-template-columns:minmax(0,1fr);gap:24px}section.s{padding:46px 0}.duo .ticket{margin-top:-50px;width:220px}}
+.ft{padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
+</style></head><body>
+<header class="top"><div class="in bar1"><span class="big">LvL Up</span><a href="./#panel">Entrar a mi panel</a></div>
+<div class="in hero"><div><h1>Menos sillas vacías. Clientes que vuelven.</h1><p>Tus clientes reservan desde el celular, abonan su hora y juntan sellos en cada corte. Tú ves todo el día en una sola pantalla.</p>
+<div class="row tight"><a class="btn gold" href="./?demo">Probar como cliente</a><a class="btn alt" href="./?demo#panel">Probar como barbería</a></div><p style="font-size:15px;margin:14px 0 0">Es una barbería de ejemplo. No tienes que registrarte.</p></div>
+<div class="duo" aria-hidden="true"><div id="wc"></div><div class="ticket"><div class="pole"></div><div class="tk"><h2>Tu turno</h2><div class="big t">10:30</div><div class="on">Corte + barba con Nico</div></div></div></div></div><div class="pole"></div></header>
+<main><section class="s"><div class="in"><h2>Lo que deja de quitarte tiempo</h2><div class="fl">
+<div><h3>Reservas sin responder mensajes</h3><p>Compartes un link o un QR. El cliente ve solo las horas libres y dos personas nunca pueden tomar la misma.</p></div>
+<div><h3>Abono para asegurar la hora</h3><p>Defines el monto y el cliente lo paga directo a tu cuenta. Se descuenta del total.</p></div>
+<div><h3>Tarjeta de sellos en el celular</h3><p>El sello se suma cuando marcas la hora como atendida. Sin cartón que se pierda.</p></div>
+<div><h3>Recordatorios por WhatsApp</h3><p>El mensaje sale escrito, con un link para confirmar, cambiar o cancelar. Lo envías con un toque.</p></div>
+<div><h3>Lista de espera</h3><p>Si se libera una hora, ya sabes a quién avisarle.</p></div>
+<div><h3>Cuentas claras con tu equipo</h3><p>Ingresos por día, por servicio y por barbero, con la comisión calculada.</p></div></div></div></section>
+<section class="s how"><div class="in"><h2>Así partes</h2><ol><li><b>Conversamos 10 minutos</b>Vemos tus servicios, precios y horarios.</li><li><b>Dejamos tu barbería lista</b>Con tu logo, tus colores y tu link propio.</li><li><b>Pegas el QR y compartes el link</b>En el espejo, en la caja y en tu Instagram.</li></ol></div></section>
+<section class="s"><div class="in ask"><div><h2>Preguntas frecuentes</h2>
+<details open><summary>¿Mis clientes tienen que descargar algo?</summary><p>No. Abren el link y reservan con su nombre y teléfono. Si quieren, guardan la tarjeta en su pantalla de inicio.</p></details>
+<details><summary>¿Cobran comisión por cada reserva?</summary><p>No. Tus clientes te pagan a ti, en el local o por el medio que tú elijas para el abono.</p></details>
+<details><summary>¿Sirve en el computador?</summary><p>Sí. El panel y la página de reservas funcionan en celular, tablet y computador.</p></details>
+<details><summary>¿Cada barbero puede tener su acceso?</summary><p>Sí. Ve la agenda, los clientes y los sellos. Los precios, horarios y ajustes los cambia solo el dueño.</p></details>
+<details><summary>¿Los clientes siguen siendo míos?</summary><p>Sí. Puedes descargar tu lista cuando quieras. Otras barberías no pueden verla.</p></details></div>
+<div class="pane" id="contacto"><h2>Pide tu demostración</h2><p>Déjanos tus datos y te escribimos por WhatsApp.</p><form id="f"><label for="l1">Tu nombre</label><input id="l1" name="name" autocomplete="name" required minlength="2" maxlength="60"><label for="l2">Tu barbería</label><input id="l2" name="shop" autocomplete="organization" required minlength="2" maxlength="60"><label for="l3">WhatsApp</label><input id="l3" name="phone" type="tel" autocomplete="tel" placeholder="9 1234 5678" required><label for="l4">¿Cuántos barberos son? (opcional)</label><input id="l4" name="note" maxlength="100"><label class="chk"><input type="checkbox" name="ok" required><span>Acepto que me contacten por WhatsApp. <a href="privacidad.html">Ver privacidad</a></span></label><button class="btn wide" type="submit">Pedir demostración</button></form><p id="ok" class="note" role="status" hidden style="margin:14px 0 0"></p></div></div></section></main>
+<footer class="in ft"><span>LvL Up. Cada visita cuenta. Cada cliente importa.</span><a href="privacidad.html">Privacidad</a></footer>
+<dialog id="dlg"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script src="js/config.js"></script><script src="vendor/qrcode.js"></script>
+<script type="module">
+import { walletCard, run, $ } from './js/util.js';
+import { api } from './js/api.js';
+$('#wc').innerHTML = walletCard({ name: 'Matías Rojas', code: 'BB-K7QX21', token: 'ejemplo-de-tarjeta', stamps: 7 }, { name: 'Barbería El Filo', stamps_need: 10, reward: 'Corte gratis' });
+$('#wc').querySelectorAll('button').forEach(b => b.tabIndex = -1);
+$('#f').onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); run(e.target.querySelector('[type=submit]'), async () => { await api('ag_lead', { p_name: v.name, p_shop: v.shop, p_phone: v.phone, p_note: v.note, p_consent: true }); e.target.hidden = true; $('#ok').hidden = false; $('#ok').textContent = `Listo, ${v.name.split(' ')[0]}. Te escribiremos por WhatsApp para coordinar.`; }); };
+</script></body></html>

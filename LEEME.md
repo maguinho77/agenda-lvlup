@@ -7,7 +7,7 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 - **Sitio:** https://agenda-lvlup.lucascaballeria30.workers.dev/ (Cloudflare Workers, plan gratis). Cada cambio en la rama `main` se publica solo.
 - **Panel:** https://agenda-lvlup.lucascaballeria30.workers.dev/#panel
 - **Clientes de una barbería:** https://agenda-lvlup.lucascaballeria30.workers.dev/?b=LINK, por ejemplo `?b=813-studio`
-- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql` y la función `ag-signup`.
+- **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql` y la función `ag-signup`.
 - El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
 ## Vender a otra barbería
@@ -24,6 +24,9 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 - **Confirmar asistencia:** el recordatorio lleva un link donde el cliente confirma, cambia o cancela.
 - **Clientes fijos:** en "Nueva hora", usa "Repetir" para agendar cada 1 a 4 semanas.
 - **Avisos:** con el panel abierto suena un aviso por cada reserva en línea. "Activar avisos" muestra además la notificación del navegador.
+- **Abono:** en Ajustes, "Abono y reseñas", define el monto y cómo pagarlo. Se marca como recibido a mano en la agenda.
+- **Reseñas:** con el link de Google cargado, las horas atendidas muestran "Pedir reseña".
+- **Página de venta:** `barberias.html`. Quienes llenan el formulario aparecen en "Barberías de la plataforma", Interesados.
 - **Comisiones:** define el porcentaje en Equipo y horarios; el total aparece en Resumen. Solo lo ve el dueño.
 
 ## Límites de los planes gratis
@@ -35,7 +38,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql` y `003_marca.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql` y `004_vender.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 

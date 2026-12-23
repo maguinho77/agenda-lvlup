@@ -27,6 +27,7 @@ export const store = {
   get(k, d = null) { try { return JSON.parse(localStorage.getItem('lvlup-' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('lvlup-' + k, JSON.stringify(v)); } catch { } }
 };
+export const linkIn = t => (String(t || '').match(/https:\/\/[^\s"<>]+/) || [''])[0];
 export const baseUrl = slug => (DEMO ? 'https://tu-sitio.cl/' : location.origin + location.pathname) + '?b=' + slug;
 export function qr(text) {
   const q = window.qrcode(0, 'M'); q.addData(text); q.make();

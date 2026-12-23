@@ -73,6 +73,14 @@ select pg_temp.ok(jsonb_array_length(ag_news(pg_temp.g('z')::uuid,now()-interval
 select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#C9A227','data:image/png;base64,AAAA'); select pg_temp.ok(ag_shop('el-filo')->>'accent'='#c9a227','marca guardada');
 select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'red','#c9a227','')$$,'Revisa los colores'); select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','data:image/svg+xml;base64,AAAA')$$,'logo'); select pg_temp.fails($$select ag_save_photo(pg_temp.g('b')::uuid,'https://x.com/a.png')$$,'foto');
 select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','')$$,'Solo el dueño'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,3000,'','')$$,'cómo pagar'); select pg_temp.fails($$select ag_save_pay(pg_temp.g('z')::uuid,0,'','javascript:x')$$,'https');
+select ag_save_pay(pg_temp.g('z')::uuid,3000,'Banco X 123','https://g.page/r/a'); select pg_temp.ok(ag_shop('el-filo')->>'deposit'='3000' and not ag_shop('el-filo') ? 'pay_info','abono visible, datos de pago no');
+reset role; set role anon; insert into v select 'pa',ag_book('el-filo',pg_temp.g('s')::uuid,pg_temp.g('b')::uuid,pg_temp.g('d')::date,1140,'Pepe','933334444','',true)::text;
+select pg_temp.ok(ag_appt(pg_temp.g('pa')::jsonb->>'token')->>'pay_info'='Banco X 123','quien reservó ve cómo pagar'); select pg_temp.fails($$select ag_paid((pg_temp.g('pa')::jsonb->>'id')::uuid,true)$$,'permission denied');
+select ag_lead('Rosa','Barber Rosa','955556666','',true); select pg_temp.fails($$select ag_lead('Rosa','Barber Rosa','955556666','',false)$$,'aceptar'); select pg_temp.fails($$select ag_leads_list()$$,'permission denied');
+reset role; set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_leads_list()$$,'Solo el administrador'); select pg_temp.fails($$select ag_paid((pg_temp.g('pa')::jsonb->>'id')::uuid,true)$$,'No tienes acceso');
+select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_paid((pg_temp.g('pa')::jsonb->>'id')::uuid,true); select pg_temp.ok((ag_appt(pg_temp.g('pa')::jsonb->>'token')->>'paid')::boolean and ag_appt(pg_temp.g('pa')::jsonb->>'token')->>'pay_info'='','abono recibido');
+select pg_temp.ok(jsonb_array_length(ag_leads_list())=1,'llega el interesado'); select ag_status((pg_temp.g('pa')::jsonb->>'id')::uuid,'cancelled');
 select ag_commission(pg_temp.g('b')::uuid,40); select pg_temp.fails($$select ag_commission(pg_temp.g('b')::uuid,140)$$,'0 a 100');
 select pg_temp.como('00000000-0000-0000-0000-000000000003');
 select pg_temp.ok(not (ag_panel(pg_temp.g('z')::uuid)->'barbers'->0 ? 'commission'),'barbero no ve comisiones'); select pg_temp.fails($$select ag_commission(pg_temp.g('b')::uuid,90)$$,'Solo el dueño');

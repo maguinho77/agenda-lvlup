@@ -129,3 +129,4 @@ video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:1
 .face{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.chip.ph{display:flex;align-items:center;gap:10px;text-align:left}
 input[type=color]{padding:4px;height:46px;cursor:pointer}.pal{display:inline-flex;align-items:center;gap:8px}.pal i{width:20px;height:20px;border-radius:50%;border:1px solid #0003}.pal i+i{margin-left:-14px}
 @media(max-width:760px){.brand .logo{width:60px;height:60px}.brand{gap:12px}}
+.pay{margin:0 0 16px}.done+.row{margin-top:14px}

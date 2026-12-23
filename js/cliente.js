@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy } from './util.js';
 import { api } from './api.js';
 let B = null, shop, root, installEvt;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
@@ -20,7 +20,7 @@ function shell(v) {
     <div class="facts"><button data-act="hrs" style="text-decoration:underline">${open}</button>${shop.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}" target="_blank" rel="noopener">${esc(shop.address)}</a>` : ''}${shop.phone ? `<a href="${wa(shop.phone, 'Hola, tengo una consulta')}" target="_blank" rel="noopener">WhatsApp ${fphone(shop.phone)}</a>` : ''}${shop.instagram ? `<a href="https://instagram.com/${esc(shop.instagram)}" target="_blank" rel="noopener">@${esc(shop.instagram)}</a>` : ''}</div></div></div>
     <nav class="tabs" aria-label="Secciones">${tab('reservar', 'cal', 'Reservar')}${tab('mis-horas', 'clock', 'Mis horas')}${shop.stamps_on ? tab('tarjeta', 'card', 'Mi tarjeta') : ''}</nav></div><div class="pole"></div></header>
     <main class="in cli" id="v"></main>
-    <footer class="foot">${DEMO ? 'Datos de ejemplo, guardados solo en este navegador. ' : ''}<a href="#panel" style="display:inline-block;padding:10px">Panel de la barbería</a></footer>`;
+    <footer class="foot">${DEMO ? 'Datos de ejemplo, guardados solo en este navegador. ' : ''}<a href="#panel" style="display:inline-block;padding:10px">Panel de la barbería</a>${EMBED ? '' : '<a href="privacidad.html" style="display:inline-block;padding:10px">Privacidad</a><a href="barberias.html" style="display:inline-block;padding:10px">Quiero LvL Up en mi barbería</a>'}</footer>`;
   bind(root, acts);
 }
 const V = h => $('#v').innerHTML = h;
@@ -41,7 +41,7 @@ function draw() {
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
   <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}><h2>Tus datos</h2><form data-act="book" id="fb"><div class="row"><div><label for="bn">Nombre</label><input id="bn" name="name" data-in="me" autocomplete="name" required minlength="2" maxlength="60" value="${esc(B.name)}"></div><div><label for="bp">Teléfono</label><input id="bp" name="phone" data-in="me" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required value="${esc(B.phone)}"></div></div>
     <label for="bo">Algo que debamos saber (opcional)</label><input id="bo" name="notes" data-in="me" maxlength="300" value="${esc(B.notes)}">
-    <label class="chk"><input type="checkbox" name="ok" data-act="ok" required ${B.ok ? 'checked' : ''}><span>Acepto que ${esc(shop.name)} guarde mi nombre y teléfono para gestionar mis horas${shop.stamps_on ? ' y mi tarjeta de sellos' : ''}.</span></label>
+    <label class="chk"><input type="checkbox" name="ok" data-act="ok" required ${B.ok ? 'checked' : ''}><span>Acepto que ${esc(shop.name)} guarde mi nombre y teléfono para gestionar mis horas${shop.stamps_on ? ' y mi tarjeta de sellos' : ''}.${EMBED ? '' : ' <a href="privacidad.html" target="_blank" rel="noopener">Ver privacidad</a>'}</span></label>
     <button class="btn wide" type="submit">Reservar hora</button></form></section>` : ''}</div>
   <aside class="ticket" id="tk" aria-live="polite"></aside></div><div class="bar" id="bar"></div>`);
   drawDays(); drawHrs(); drawTk();
@@ -49,7 +49,7 @@ function draw() {
 function drawTk() {
   const s = svc(), b = shop.barbers.find(b => b.id === B.b), has = B.m != null, tk = $('#tk'); if (!tk) return;
   tk.innerHTML = `<div class="pole"></div><div class="tk"><h2>Tu turno</h2><div class="big t${has ? '' : ' no'}">${has ? hm(B.m) : '00:00'}</div><div class="on">${B.d && s ? cap(fday(B.d)) : 'Elige un servicio para ver las horas'}</div>
-   <dl><div><dt>Servicio</dt><dd>${s ? esc(s.name) : 'Sin elegir'}</dd></div><div><dt>Barbero</dt><dd>${b ? esc(b.name) : 'Me da lo mismo'}</dd></div><div><dt>Dura</dt><dd>${s ? durTxt(s.duration) : '-'}</dd></div><div><dt>Pagas en el local</dt><dd>${s ? money(s.price) : '-'}</dd></div></dl>
+   <dl><div><dt>Servicio</dt><dd>${s ? esc(s.name) : 'Sin elegir'}</dd></div><div><dt>Barbero</dt><dd>${b ? esc(b.name) : 'Me da lo mismo'}</dd></div><div><dt>Dura</dt><dd>${s ? durTxt(s.duration) : '-'}</dd></div><div><dt>${shop.deposit ? 'Total' : 'Pagas en el local'}</dt><dd>${s ? money(s.price) : '-'}</dd></div>${s && shop.deposit ? `<div><dt>Abono para confirmar</dt><dd>${money(Math.min(shop.deposit, s.price))}</dd></div>` : ''}</dl>
    ${shop.stamps_on && s?.gives_stamp ? `<p><small>Esta visita suma un sello a tu tarjeta.</small></p>` : ''}<button class="btn wide" data-act="next" ${s ? '' : 'disabled'}>${has ? 'Reservar hora' : 'Elige una hora'}</button></div>`;
   $('#bar').innerHTML = s ? `<div><div class="big">${has ? hm(B.m) + ', ' + fday(B.d, { weekday: 'short', day: 'numeric' }) : esc(s.name)}</div><small>${has ? esc(s.name) + ', ' : ''}${money(s.price)}, ${durTxt(s.duration)}</small></div><button class="btn" data-act="next">${has ? 'Reservar hora' : 'Elegir hora'}</button>` : `<small>Elige un servicio para ver las horas.</small>`;
 }
@@ -86,12 +86,15 @@ function ics(a) {
   const f = m => { const d = new Date(Date.UTC(...a.d.split('-').map((x, i) => i === 1 ? x - 1 : +x), 0, m)); return d.toISOString().replace(/[-:]|\.\d+Z/g, ''); }, t = s => String(s).replace(/([,;\\])/g, '\\$1');
   download('hora-barberia.ics', new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LvL Up//Agenda//ES', 'BEGIN:VEVENT', 'UID:' + a.id, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), `DTSTART:${f(a.m)}`, `DTEND:${f(a.m + a.dur)}`, 'SUMMARY:' + t(a.service + ' en ' + shop.name), 'LOCATION:' + t(shop.address), 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Tu hora en ' + shop.name), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' }));
 }
-const ticket = (a, seal) => `<div class="ticket"><div class="pole"></div><div class="tk"><h2>Tu turno</h2><div class="big t">${hm(a.m)}</div><div class="on">${cap(fday(a.d))}</div>${seal ? `<div class="seal">HORA<br>TOMADA</div>` : ''}<dl><div><dt>Servicio</dt><dd>${esc(a.service)}</dd></div><div><dt>Barbero</dt><dd>${esc(a.barber)}</dd></div><div><dt>Pagas en el local</dt><dd>${money(a.price)}</dd></div>${shop.address ? `<div><dt>Dirección</dt><dd>${esc(shop.address)}</dd></div>` : ''}</dl>`;
+const ticket = (a, seal) => `<div class="ticket"><div class="pole"></div><div class="tk"><h2>Tu turno</h2><div class="big t">${hm(a.m)}</div><div class="on">${cap(fday(a.d))}</div>${seal ? `<div class="seal">HORA<br>TOMADA</div>` : ''}<dl><div><dt>Servicio</dt><dd>${esc(a.service)}</dd></div><div><dt>Barbero</dt><dd>${esc(a.barber)}</dd></div>${a.deposit ? `<div><dt>Total</dt><dd>${money(a.price)}</dd></div><div><dt>Abono</dt><dd>${money(a.deposit)}${a.paid ? ', recibido' : ', pendiente'}</dd></div><div><dt>Pagas en el local</dt><dd>${money(a.price - a.deposit)}</dd></div>` : `<div><dt>Pagas en el local</dt><dd>${money(a.price)}</dd></div>`}${shop.address ? `<div><dt>Dirección</dt><dd>${esc(shop.address)}</dd></div>` : ''}</dl>`;
 const calBtns = a => `<div class="row"><a class="btn" href="${gcal(a)}" target="_blank" rel="noopener">Google Calendar</a>${EMBED ? '' : `<button class="btn alt" data-act="ics">Calendario del celular</button>`}</div>`;
 let last;
-function booked(a) {
+// El abono se paga directo a la barbería: aquí solo se muestran sus datos
+const payBox = a => !a.deposit || a.paid || a.status !== 'confirmed' ? '' : `<div class="pane pay"><h2>Abona ${money(a.deposit)}</h2><p>Con el abono aseguras tu hora. Se descuenta del total.</p>${a.pay_info ? `<p class="note" style="white-space:pre-line;overflow-wrap:anywhere">${esc(a.pay_info)}</p>` : ''}<div class="row">${linkIn(a.pay_info) ? `<a class="btn gold" href="${esc(linkIn(a.pay_info))}" target="_blank" rel="noopener">Pagar abono</a>` : a.pay_info ? '<button class="btn gold" data-act="cpay">Copiar datos</button>' : ''}${shop.phone ? `<a class="btn alt" href="${wa(shop.phone, `Hola, envío el comprobante del abono de ${money(a.deposit)} por mi hora del ${fday(a.d)} a las ${hm(a.m)}.`)}" target="_blank" rel="noopener">Enviar comprobante</a>` : ''}</div></div>`;
+async function booked(a) {
+  if (a.deposit) a = { ...await api('ag_appt', { p_token: a.token }) || a, card: a.card };
   last = a; const mine = getCard();
-  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div><div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
+  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div>${payBox(a)}<div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
   <p class="mut" style="margin-top:16px">Puedes cambiarla o cancelarla hasta ${plural(shop.cancel_hours, 'hora', 'horas')} antes en “Mis horas”.${shop.stamps_on && !mine ? ' Tu teléfono ya tiene una tarjeta de sellos: pide en la barbería que te reenvíen el link para verla en este celular.' : ''}</p></div>`); scrollTo(0, 0);
 }
 
@@ -111,8 +114,8 @@ let M;
 async function manage(t) {
   const a = await api('ag_appt', { p_token: t }); if (!a) return toast('No encontramos esa reserva.', true); last = a;
   const ok = a.status === 'confirmed';
-  modal(ok ? 'Tu hora' : 'Reserva cerrada', `<div class="done">${ticket(a)}${ok ? calBtns(a) : ''}</div></div></div>${ok ? `${a.sure ? '<p class="note">Confirmaste que vienes. Te esperamos.</p>' : '<button class="btn gold wide" style="margin-bottom:10px" data-act="sure">Confirmo que voy</button>'}<div class="row"><button class="btn alt" data-act="mv">Cambiar día u hora</button><button class="btn txt" style="color:var(--bad)" data-act="cx">Cancelar hora</button></div>` : '<p>Esta reserva ya fue atendida o cancelada.</p>'}`, {
-    sure: b => run(b, async () => { await api('ag_confirm', { p_token: t }); toast('Asistencia confirmada.'); await manage(t); }), ics: () => ics(a), mv: b => run(b, () => mover(a)),
+  modal(ok ? 'Tu hora' : 'Reserva cerrada', `<div class="done">${ticket(a)}${ok ? calBtns(a) : ''}</div></div></div>${payBox(a)}${ok ? `${a.sure ? '<p class="note">Confirmaste que vienes. Te esperamos.</p>' : '<button class="btn gold wide" style="margin-bottom:10px" data-act="sure">Confirmo que voy</button>'}<div class="row"><button class="btn alt" data-act="mv">Cambiar día u hora</button><button class="btn txt" style="color:var(--bad)" data-act="cx">Cancelar hora</button></div>` : '<p>Esta reserva ya fue atendida o cancelada.</p>'}`, {
+    sure: b => run(b, async () => { await api('ag_confirm', { p_token: t }); toast('Asistencia confirmada.'); await manage(t); }), cpay: () => copy(a.pay_info), ics: () => ics(a), mv: b => run(b, () => mover(a)),
     cx: () => confirmBox('Cancelar hora', `Vas a liberar tu hora del ${fday(a.d)} a las ${hm(a.m)}.`, 'Cancelar hora', async () => { await api('ag_cancel', { p_token: t }); toast('Hora cancelada.'); setTimeout(horas); })
   });
 }
@@ -146,7 +149,7 @@ function join() {
   <p class="mut" style="margin-top:14px">¿Ya tienes tarjeta? Pide en la barbería que te reenvíen tu link por WhatsApp.</p></section></div>`);
 }
 const acts = {
-  bigqr: bigQr, ics: () => ics(last),
+  bigqr: bigQr, cpay: () => copy(last.pay_info), ics: () => ics(last),
   hrs: () => modal('Horario', `<ul class="list">${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = shop.hours.find(x => x.dow === w); return `<li><span>${DAYS[w]}</span><span class="r">${h ? hm(h.from) + ' a ' + hm(h.to) : 'Cerrado'}</span></li>`; }).join('')}</ul>`),
   svc: b => run(null, async () => { const first = !B.s; B.s = b.dataset.id; if (B.b && !shop.barbers.find(x => x.id === B.b && (!x.service_ids || x.service_ids.includes(B.s)))) B.b = null; B.n = 0; B.days = {}; B.d = B.m = null; draw(); if (first && innerWidth < 900) go('#s2'); await loadDays(); }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
@@ -160,7 +163,7 @@ const acts = {
   book: (btn, v) => run(btn, async () => {
     try {
       const a = await api('ag_book', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: B.d, p_m: B.m, p_name: v.name, p_phone: v.phone, p_notes: v.notes, p_consent: true, p_card: getCard() });
-      if (a.card) store.set(cardKey(), a.card); store.set(apKey(), [...store.get(apKey(), []), a.token].slice(-30)); B = null; booked(a);
+      if (a.card) store.set(cardKey(), a.card); store.set(apKey(), [...store.get(apKey(), []), a.token].slice(-30)); B = null; await booked(a);
     } catch (e) { if (/Elige otra/.test(e.message)) { B.m = null; await loadDays(true); $('#s4').hidden = true; go('#s3'); } throw e; }
   }),
   join: (btn, v) => run(btn, async () => { const r = await api('ag_join', { p_slug: shop.slug, p_name: v.name, p_phone: v.phone, p_consent: true }); store.set(cardKey(), r.card); store.set('me', { name: v.name, phone: v.phone }); await tarjeta(); toast('Tarjeta creada.'); }),

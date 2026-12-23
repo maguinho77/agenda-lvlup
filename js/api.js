@@ -20,7 +20,7 @@ async function token() {
   return ses.at;
 }
 // Funciones públicas: no necesitan sesión
-const PUB = /^ag_(shop|days|slots|book|join|my|appt|cancel|move|confirm|wait)$/;
+const PUB = /^ag_(shop|days|slots|book|join|my|appt|cancel|move|confirm|wait|lead)$/;
 export const api = async (fn, args = {}) => DEMO ? demo(fn, args) : call('/rest/v1/rpc/' + fn, args, PUB.test(fn) ? null : await token());
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
