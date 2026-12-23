@@ -12,7 +12,7 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 
 ## Vender a otra barbería
 
-Panel, "Barberías de la plataforma", "Código para una barbería". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla.
+Panel, "Barberías de la plataforma", "Código para un cliente". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla. Con "Crear barbería" la creas tú y luego la traspasas.
 
 ## Pagos con Mercado Pago y Flow
 
