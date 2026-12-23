@@ -10,8 +10,8 @@ function homeApp(s) {
   if (EMBED) return;
   $('meta[name=apple-mobile-web-app-title]').content = s?.name || 'Mi barbería';
   $('link[rel=apple-touch-icon]').href = s?.icon_v && !DEMO ? `/app/${s.slug}/${s.icon_v}.png` : 'img/icon-180.png';
-  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return; // iPhone abre la página actual desde el ícono; el resto usa el manifiesto
-  const l = $('link[rel=manifest]') || Object.assign(document.createElement('link'), { rel: 'manifest' }), h = s && !DEMO ? `/app/${s.slug}.webmanifest` : 'manifest.json';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); // iPhone abre la página actual desde el ícono; el resto, la dirección del manifiesto
+  const l = $('link[rel=manifest]') || Object.assign(document.createElement('link'), { rel: 'manifest' }), h = s && !DEMO ? `/app/${s.slug}.webmanifest${ios ? '?ios' : ''}` : ios ? 'manifest-ios.json' : 'manifest.json';
   if (l.getAttribute('href') !== h) { l.setAttribute('href', h); document.head.append(l); }
 }
 async function route() {

@@ -128,6 +128,34 @@ insert into v select 'pfi',x->>'id' from jsonb_array_elements(ag_customers_list(
 select pg_temp.ok(ag_customer_photo(pg_temp.g('pfi')::uuid)='data:image/webp;base64,AAAA','el equipo ve la foto');
 select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_customer_photo(pg_temp.g('pfi')::uuid)$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
 select pg_temp.ok(ag_customer_photo(pg_temp.g('pfi')::uuid,true)='','el equipo puede quitar la foto');
+-- Notificaciones
+reset role;
+create function pg_temp.k() returns text language sql as $$ select repeat('A',87) $$; create function pg_temp.u() returns text language sql security definer as $$ select coalesce(string_agg(kind||'|'||title||'|'||body||'|'||url,E'\n' order by id),'') from public.ag_notes where sent_at is null $$;
+create function pg_temp.z() returns void language sql security definer as $$ update public.ag_notes set sent_at=now() where sent_at is null $$; grant execute on all functions in schema pg_temp to public; set role authenticated;
+select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select pg_temp.fails($$select ag_push_client(pg_temp.g('pf2'),'https://malo.cl/x',pg_temp.k(),repeat('a',22),true)$$,'no permite notificaciones'); select pg_temp.fails($$select ag_push_client('nada','https://fcm.googleapis.com/x',pg_temp.k(),repeat('a',22),true)$$,'No encontramos');
+select ag_push_client(pg_temp.g('pf2'),'https://fcm.googleapis.com/cli',pg_temp.k(),repeat('a',22),true); select pg_temp.ok(pg_temp.u() like 'client|Notificaciones activadas|%sello.|/?b=el-filo#perfil','el cliente activa sus avisos'); select pg_temp.z();
+select ag_push_client(pg_temp.g('pf2'),'https://fcm.googleapis.com/cli',pg_temp.k(),repeat('a',22),true); select pg_temp.ok(pg_temp.u()='','repetir la activación no manda otro aviso');
+select ag_push_staff('https://web.push.apple.com/due',pg_temp.k(),repeat('b',22)); select pg_temp.ok(pg_temp.u() like 'staff|Notificaciones activadas|%','el dueño activa sus avisos'); select pg_temp.z();
+insert into v select 'pf3',ag_profile_create('el-filo','Leo','Mora','9 7777 4444','',true)->>'card'; select pg_temp.ok(pg_temp.u()='staff|Nuevo cliente|Leo Mora creó su perfil.|/?b=el-filo&aviso=1#panel-clientes','aviso de perfil nuevo'); select pg_temp.z();
+insert into v select 'nd', (select key from jsonb_each_text(ag_days('el-filo',(ag_shop('el-filo')->'services'->0->>'id')::uuid,null,current_date+2,14)) where value::int>0 order by key limit 1);
+insert into v select 'nt',ag_book('el-filo',(ag_shop('el-filo')->'services'->0->>'id')::uuid,null,pg_temp.g('nd')::date,(ag_slots('el-filo',(ag_shop('el-filo')->'services'->0->>'id')::uuid,null,pg_temp.g('nd')::date)->>0)::int,'Ana Paz Soto','977773333','',true,pg_temp.g('pf2'))->>'token';
+select pg_temp.ok(pg_temp.u() like 'staff|Nueva hora reservada|Ana Paz Soto: %' and pg_temp.u() like '%client|%|%#c-%','aviso de hora al dueño y al cliente: '||replace(pg_temp.u(),E'\n',' // ')); select pg_temp.z();
+select ag_confirm(pg_temp.g('nt')); select pg_temp.ok(pg_temp.u() like 'staff|Ana Paz Soto confirmó que viene|%','aviso de asistencia confirmada'); select pg_temp.z(); select ag_confirm(pg_temp.g('nt')); select pg_temp.ok(pg_temp.u()='','confirmar dos veces avisa una');
+insert into v select 'cid',x->>'id' from jsonb_array_elements(ag_customers_list(pg_temp.g('z')::uuid)) x where x->>'name'='Ana Paz Soto'; select ag_stamp(pg_temp.g('cid')::uuid,'Corte'); select pg_temp.ok(pg_temp.u() like 'client|Sumaste un sello|Llevas 1 de %','aviso de sello: '||pg_temp.u()); select pg_temp.z();
+reset role;
+select pg_temp.ok(ag__promo(11)=0,'recién activado no recibe recordatorio'); update ag_push set created_at=now()-interval '5 days'; select pg_temp.ok(ag__promo(11)=0,'con hora agendada no recibe recordatorio');
+update ag_appointments set status='cancelled' where token=pg_temp.g('nt'); select pg_temp.ok(ag__promo(10)=0,'solo a la hora fijada'); select pg_temp.ok(ag__promo(11)=1 and pg_temp.u() like 'promo|¿Te toca corte?|Con este calor%#reservar','recordatorio a los 5 días'); select pg_temp.ok(ag__promo(11)=0,'no se repite antes de 5 días');
+select pg_temp.ok((ag_push_claim()->>'n')::int=1 and (ag_push_claim()->>'n')::int=0,'cada aviso se envía una sola vez');
+update ag_customers set promo_at=now()-interval '5 days'; update ag_businesses set promo_until=current_date-3; select pg_temp.ok(ag__promo(11)=0,'pasada la fecha final no se envía'); update ag_businesses set promo_until=null; update ag_push set promo=false; select pg_temp.ok(ag__promo(11)=0,'sin permiso para recordatorios no se envía');
+select pg_temp.ok((select count(*)>5 from net.q),'la base despierta al servicio de envío');
+insert into v select 'pg1',id::text from ag_appointments where token=pg_temp.g('nt'); update ag_appointments set status='confirmed' where token=pg_temp.g('nt'); select pg_temp.z();
+insert into ag_payments(business_id,appointment_id,provider,amount,site) select business_id,id,'mp',12000,'x' from ag_appointments where token=pg_temp.g('nt'); select ag_pay_done((select id from ag_payments where appointment_id=pg_temp.g('pg1')::uuid),'9',12000);
+select pg_temp.ok(pg_temp.u() like 'staff|Pago recibido: $12.000|Ana Paz Soto pagó con Mercado Pago por Corte,%client|Pago recibido, hora confirmada|%','aviso de pago a los dos'); select pg_temp.z();
+set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select pg_temp.fails($$select ag_push_keys()$$,'permission denied'); select pg_temp.fails($$select ag_save_promo(pg_temp.g('z')::uuid,true,1,'Hola a todos',null)$$,'Revisa el mensaje'); select ag_save_promo(pg_temp.g('z')::uuid,true,7,'Ven a cortarte',null);
+select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_save_promo(pg_temp.g('z')::uuid,true,7,'Ven a cortarte',null)$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select ag_push_off('https://fcm.googleapis.com/cli','el-filo'); reset role; select pg_temp.ok((select count(*)=0 from ag_push where customer_id is not null) and (select count(*)>0 from ag_push),'el cliente los apaga sin afectar al dueño'); set role authenticated;
+select pg_temp.como('00000000-0000-0000-0000-000000000001');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);

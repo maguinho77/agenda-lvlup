@@ -1,5 +1,6 @@
 import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink } from './util.js';
 import { api, pay } from './api.js';
+import { canPush, turnOn, turnOff, renew } from './avisos.js';
 let B = null, shop, root, installEvt;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const cardKey = () => 'card-' + shop.slug, apKey = () => 'appts-' + shop.slug;
@@ -24,7 +25,7 @@ const avatar = (u, cls = '') => pic(u.photo, 'face ' + cls) || `<span class="fac
 async function loadUser() {
   const tk = getCard(); if (tk && U?.tk === tk) return;
   U = tk ? await api('ag_profile', { p_card: tk }) : null;
-  if (U && U.slug === shop.slug) { U.tk = tk; store.set(guestKey(), null); return; }
+  if (U && U.slug === shop.slug) { U.tk = tk; store.set(guestKey(), null); if (noti()) renew('client', tk, pushKey(), { p_card: tk, p_promo: !!noti().promo }); return; }
   if (tk) store.set(cardKey(), null);
   U = store.get(guestKey()); if (U) U.guest = true;
 }
@@ -42,11 +43,25 @@ function taken(v) {
   modal('Ese WhatsApp ya tiene perfil', `<p>${esc(fphone(tel))} ya está registrado en ${esc(shop.name)}. Por seguridad, no mostramos ese perfil en un celular nuevo.</p><p>Puedes reservar igual con ese número. Para recuperar ${shop.stamps_on ? 'tus sellos' : 'tu perfil'} aquí, abre el link que te envía la barbería.</p>${askLink()}<div class="row" style="margin-top:10px"><button class="btn" data-act="go">Seguir y reservar</button><button class="btn txt" data-act="no">Corregir el número</button></div>`,
     { no: () => { closeModal(); $('#p3').focus(); }, go: () => { store.set(guestKey(), { first: v.first.trim(), last: v.last.trim(), name: (v.first.trim() + ' ' + v.last.trim()).replace(/\s+/g, ' '), phone: tel }); U = null; closeModal(); cliente(root, location.hash.slice(1), shop); } });
 }
+// ── Notificaciones del cliente
+const pushKey = () => 'push-' + shop.slug, noti = () => store.get(pushKey());
+const notiBox = always => { const n = noti(); if (EMBED || !U || U.guest || (n && !always)) return ''; return `<section class="pane noti" id="nb"><h2>${n ? 'Notificaciones activadas' : 'Recibe avisos en este celular'}</h2>${n ? `<p>Te avisamos cuando tu hora esté confirmada${shop.stamps_on ? ' y cuando sumes un sello' : ''}.</p>${shop.promo_days || n.promo ? `<label class="chk"><input type="checkbox" data-act="npr" ${n.promo ? 'checked' : ''}><span>Recordarme el corte de pelo${shop.promo_days ? ` cada ${shop.promo_days} días` : ''}</span></label>` : ''}<button class="btn txt" data-act="noff" style="padding:0">Apagar notificaciones</button>` : `<p>Te contamos cuando tu hora esté confirmada${shop.stamps_on ? ' y cuando sumes un sello' : ''}, aunque la app esté cerrada.</p><button class="btn" data-act="non">${ico.bell} Activar notificaciones</button>`}</section>`; };
+const renoti = always => { const e = $('#nb'); if (e) e.outerHTML = notiBox(always) || ''; };
+const notiActs = {
+  non: () => {
+    const tk = getCard();
+    if (!canPush(['Toca el botón Compartir de Safari.', 'Elige “Agregar a inicio” y confirma.', `Abre ${shop.name} desde el nuevo ícono.`, 'Entra a Perfil y toca “Activar notificaciones”.'])) { if (!EMBED && !DEMO) history.replaceState(null, '', '#t-' + tk); return; } // en iPhone el ícono guarda esta dirección, con el perfil adentro
+    const on = promo => b => run(b, async () => { await turnOn('client', { p_card: tk, p_promo: promo }); store.set(pushKey(), { promo }); closeModal(); renoti($('.prof')); toast('Listo. Te enviamos una notificación de prueba.'); });
+    modal('Activar notificaciones', `<p>${esc(shop.name)} te avisará:</p><ul style="padding-left:20px;line-height:1.7"><li>Cuando tu hora esté confirmada.</li>${shop.stamps_on ? '<li>Cuando sumes un sello en tu tarjeta.</li>' : ''}${shop.promo_days ? `<li>Cada ${shop.promo_days} días, un recordatorio para cortarte el pelo.</li>` : ''}</ul><p class="mut"><small>Puedes cambiarlo o apagarlo en Perfil.</small></p><button class="btn wide" data-act="a1">${shop.promo_days ? 'Activar todas' : 'Activar'}</button>${shop.promo_days ? '<button class="btn txt wide" data-act="a0">Activar sin el recordatorio de corte</button>' : ''}`, { a1: on(!!shop.promo_days), a0: on(false) });
+  },
+  npr: i => run(null, async () => { try { await turnOn('client', { p_card: getCard(), p_promo: i.checked }); store.set(pushKey(), { promo: i.checked }); toast('Guardado.'); } catch (e) { i.checked = !i.checked; throw e; } }),
+  noff: b => run(b, async () => { await turnOff(shop.slug); store.set(pushKey(), null); renoti(true); toast('Notificaciones apagadas.'); })
+};
 function perfil() {
   ph = U.photo || '';
   const out = '<p style="margin-top:14px"><button class="btn txt" data-act="forget" style="padding:0">Cerrar mi perfil en este celular</button></p>';
   if (U.guest) return V(`<section class="pane prof"><h2>${esc(U.name)}</h2><p>Reservas con el WhatsApp ${esc(fphone(U.phone))}, que ya tenía un perfil. Para ver y editar ese perfil en este celular, abre el link que te envía la barbería.</p>${askLink()}${out}</section>`);
-  V(`<section class="pane prof"><h2>Tu perfil</h2><form data-act="psave">${fields(U)}${U.consent ? '' : consent()}<button class="btn wide" type="submit" style="margin-top:16px">Guardar cambios</button></form>${out}</section>`);
+  V(`<section class="pane prof"><h2>Tu perfil</h2><form data-act="psave">${fields(U)}${U.consent ? '' : consent()}<button class="btn wide" type="submit" style="margin-top:16px">Guardar cambios</button></form>${out}</section>${notiBox(true)}`);
 }
 const typed = () => ({ first: $('#p1').value, last: $('#p2').value }), repic = () => { $('#pf').outerHTML = photoBox(typed()); };
 function shell(v) {
@@ -160,7 +175,7 @@ async function waitPay(t) {
 async function booked(a, again) {
   if (a.deposit && !again) a = { ...await api('ag_appt', { p_token: a.token }) || a, card: a.card };
   last = a; const mine = getCard();
-  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div>${due(a) || a.paid || payNow ? payBox(a) : ''}<div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
+  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div>${due(a) || a.paid || payNow ? payBox(a) : ''}${notiBox()}<div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
   <p class="mut" style="margin-top:16px">Puedes cambiarla o cancelarla hasta ${plural(shop.cancel_hours, 'hora', 'horas')} antes en “Mis horas”.${shop.stamps_on && !mine ? ' Tus sellos están en tu perfil anterior: pide en la barbería que te reenvíen el link para verlos en este celular.' : ''}</p></div>`); scrollTo(0, 0);
 }
 
@@ -204,11 +219,11 @@ async function tarjeta() {
   const prev = store.get('seen-' + tk, c.stamps); store.set('seen-' + tk, c.stamps); const left = shop.stamps_need - c.stamps;
   V(`<div class="two"><div><div class="${c.stamps > prev ? 'stamped' : ''}">${walletCard(c, shop)}</div><p class="mut" style="margin:14px 4px">Muestra el código en caja. Si reservaste hora, el sello se suma solo cuando te atienden.</p>
    ${EMBED || matchMedia('(display-mode:standalone)').matches ? '' : `<button class="btn alt wide" data-act="inst">Guardar en la pantalla de inicio</button>`}</div>
-   <div><section class="pane"><h2>${left > 0 ? (left === 1 ? 'Te falta 1 sello' : `Te faltan ${left} sellos`) : 'Tu premio está listo'}</h2><p>${left > 0 ? `Al completar ${shop.stamps_need} ganas: ${esc(shop.reward.toLowerCase())}.` : 'Avísale a tu barbero que quieres canjearlo.'}</p><a class="btn" href="#reservar">Reservar una hora</a></section>
+   <div>${notiBox()}<section class="pane"><h2>${left > 0 ? (left === 1 ? 'Te falta 1 sello' : `Te faltan ${left} sellos`) : 'Tu premio está listo'}</h2><p>${left > 0 ? `Al completar ${shop.stamps_need} ganas: ${esc(shop.reward.toLowerCase())}.` : 'Avísale a tu barbero que quieres canjearlo.'}</p><a class="btn" href="#reservar">Reservar una hora</a></section>
    <section class="pane"><h2>Movimientos</h2><ul class="list">${c.events.map(e => `<li><span>${e.kind === 'stamp' ? 'Sello, ' : e.kind === 'redeem' ? 'Canje, ' : ''}${esc(e.label)}</span><time>${new Date(e.at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })}</time></li>`).join('') || '<li class="mut">Tu primer sello aparecerá aquí.</li>'}</ul></section></div></div>`);
 }
 const acts = {
-  bigqr: bigQr, ...payActs, ics: () => ics(last),
+  bigqr: bigQr, ...payActs, ...notiActs, ics: () => ics(last),
   hrs: () => modal('Horario', `<ul class="list">${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = shop.hours.find(x => x.dow === w); return `<li><span>${DAYS[w]}</span><span class="r">${h ? hm(h.from) + ' a ' + hm(h.to) : 'Cerrado'}</span></li>`; }).join('')}</ul>`),
   svc: b => run(null, async () => { const first = !B.s; B.s = b.dataset.id; if (B.b && !shop.barbers.find(x => x.id === B.b && (!x.service_ids || x.service_ids.includes(B.s)))) B.b = null; B.n = 0; B.days = {}; B.d = B.m = null; draw(); if (first && innerWidth < 900) go('#s2'); await loadDays(); }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
@@ -234,6 +249,6 @@ const acts = {
   psave: (btn, v) => run(btn, async () => { await api('ag_profile_save', { p_card: getCard(), p_first: v.first, p_last: v.last, p_phone: v.phone, p_photo: ph, p_consent: true }); U = null; await cliente(root, 'perfil', shop); toast('Perfil guardado.'); }),
   man: b => run(b, () => manage(b.dataset.t)),
   again: b => { if (!shop.services.some(s => s.id === b.dataset.s)) return toast('Ese servicio ya no está disponible.', true); B = null; location.hash = 'reservar'; setTimeout(() => $(`.svc[data-id="${CSS.escape(b.dataset.s)}"]`)?.click(), 80); },
-  forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envía la barbería.', 'Cerrar mi perfil', async () => { [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
+  forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envía la barbería.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
   inst: async () => { if (installEvt) { installEvt.prompt(); installEvt = null; return; } const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); modal('Guardar en la pantalla de inicio', ios ? '<p>En Safari, toca el botón Compartir y elige “Agregar a inicio”. La tarjeta quedará como una app más.</p>' : '<p>Abre el menú del navegador y elige “Agregar a la pantalla principal” o “Instalar app”.</p>'); }
 };

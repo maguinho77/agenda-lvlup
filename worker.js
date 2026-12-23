@@ -20,7 +20,9 @@ export default {
     if (ok && !s) return no();
     const name = s?.name || 'Mi barbería', url = '/?b=' + slug, color = s?.color || '#101113';
     const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `/app/${slug}/${s.icon_v}.png`, sizes: '192x192', type: 'image/png', purpose })) : own;
-    return new Response(JSON.stringify({ id: url, name, short_name: name, lang: 'es-CL', start_url: url, scope: '/', display: 'standalone', background_color: color, theme_color: color, icons }),
+    // En iPhone va sin dirección de inicio: así el ícono abre la página desde donde se guardó, que lleva el perfil del cliente
+    const from = new URL(req.url).searchParams.has('ios') ? {} : { id: url, start_url: url, scope: '/' };
+    return new Response(JSON.stringify({ ...from, name, short_name: name, lang: 'es-CL', display: 'standalone', background_color: color, theme_color: color, icons }),
       { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': ok ? 'public, max-age=300' : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   }
 };
