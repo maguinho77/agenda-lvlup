@@ -1,0 +1,6 @@
+{
+  // Publicación en Cloudflare: solo archivos estáticos, sin compilar
+  "name": "agenda-lvlup",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}
