@@ -96,7 +96,7 @@ export async function shrink(file, size, max, square) {
 // Ícono cuadrado para la pantalla de inicio: recorta el borde vacío del logo y lo centra dejando aire para las esquinas redondeadas
 export async function appIcon(src, color) {
   const i = new Image(); i.src = src; await i.decode();
-  const S = 256, k = Math.min(1, 512 / Math.max(i.naturalWidth, i.naturalHeight)), w = Math.max(1, Math.round(i.naturalWidth * k)), h = Math.max(1, Math.round(i.naturalHeight * k));
+  const S = 192, k = Math.min(1, 512 / Math.max(i.naturalWidth, i.naturalHeight)), w = Math.max(1, Math.round(i.naturalWidth * k)), h = Math.max(1, Math.round(i.naturalHeight * k));
   const a = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = a.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data, at = (p, q) => d.subarray((q * w + p) * 4, (q * w + p) * 4 + 4), far = (m, n) => Math.max(...[0, 1, 2, 3].map(j => Math.abs(m[j] - n[j])));
   const C = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)], clear = C.some(c => c[3] < 128), flat = clear || C.every(c => far(c, C[0]) < 24);

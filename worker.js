@@ -19,7 +19,7 @@ export default {
     let s, ok = true; try { s = await rpc(env, 'ag_shop', slug); } catch { ok = false; }
     if (ok && !s) return no();
     const name = s?.name || 'Mi barbería', url = '/?b=' + slug, color = s?.color || '#101113';
-    const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `/app/${slug}/${s.icon_v}.png`, sizes: '256x256', type: 'image/png', purpose })) : own;
+    const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `/app/${slug}/${s.icon_v}.png`, sizes: '192x192', type: 'image/png', purpose })) : own;
     return new Response(JSON.stringify({ id: url, name, short_name: name, lang: 'es-CL', start_url: url, scope: '/', display: 'standalone', background_color: color, theme_color: color, icons }),
       { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': ok ? 'public, max-age=300' : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   }
