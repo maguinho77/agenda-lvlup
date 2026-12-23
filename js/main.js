@@ -5,14 +5,24 @@ import { panel } from './panel.js';
 const app = $('#app'), qs = new URLSearchParams(location.search);
 export const slug = DEMO ? 'el-filo' : (qs.get('b') || CFG.slug || store.get('slug') || '');
 let shop, seq = 0;
+// Nombre y dirección con que se guarda en la pantalla de inicio: los de la barbería, o los generales en el panel
+function homeApp(s) {
+  if (EMBED) return;
+  $('meta[name=apple-mobile-web-app-title]').content = s?.name || 'Mi barbería';
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return; // iPhone abre la página actual desde el ícono; el resto usa el manifiesto
+  const l = $('link[rel=manifest]') || Object.assign(document.createElement('link'), { rel: 'manifest' }), h = s && !DEMO ? `/app/${s.slug}.webmanifest` : 'manifest.json';
+  if (l.getAttribute('href') !== h) { l.setAttribute('href', h); document.head.append(l); }
+}
 async function route() {
   const h = location.hash.slice(1), my = ++seq;
   try {
-    if (h.startsWith('panel') || h === 'crear') return await panel(app, h, slug);
+    if (h.startsWith('panel') || h === 'crear') { homeApp(); return await panel(app, h, slug); }
     if (!shop && slug) shop = await api('ag_shop', { p_slug: slug });
     if (my !== seq) return;
     if (!shop) return hello();
-    if (!DEMO) store.set('slug', shop.slug); document.title = shop.name;
+    if (!DEMO) store.set('slug', shop.slug); document.title = shop.name; homeApp(shop);
+    // El ícono guardado abre la dirección actual: debe decir qué barbería es
+    if (!DEMO && !new URLSearchParams(location.search).has('b')) { const u = new URL(location.href); u.searchParams.set('b', shop.slug); history.replaceState(null, '', u); }
     await cliente(app, h, shop);
   } catch (e) {
     app.innerHTML = `<div class="load"><p>${esc(e.message)}</p><button class="btn" data-act="r">Reintentar</button></div>`; bind(app, { r: route });
@@ -27,7 +37,5 @@ export const refreshShop = () => { shop = null; };
 addEventListener('hashchange', () => { $('#dlg').open && $('#dlg').close(); route(); scrollTo(0, 0); });
 route();
 if (!EMBED) {
-  // iPhone abre la página actual desde el ícono; en el resto se usa el manifiesto
-  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.append(l); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 }

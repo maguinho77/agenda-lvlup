@@ -1,7 +1,10 @@
 {
-  // Publicación en Cloudflare: solo archivos estáticos, sin compilar
+  // Publicación en Cloudflare: archivos estáticos, más worker.js para el nombre del ícono de cada barbería
   "name": "agenda-lvlup",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./" },
+  // La clave "publishable" es pública por diseño (es la misma de js/config.js)
+  "vars": { "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" }
 }
