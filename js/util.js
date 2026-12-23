@@ -1,0 +1,82 @@
+export const CFG = window.CFG;
+export const DEMO = CFG.demo || new URLSearchParams(location.search).has('demo');
+export const EMBED = !!window.claude || !!CFG.embed;      // vista dentro de Claude: sin descargas ni instalación
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const money = n => '$' + Math.round(n).toLocaleString('es-CL');
+export const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+export const unhm = s => { const [h, m] = s.split(':'); return +h * 60 + +m; };
+export const durTxt = n => n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + n % 60 + ' min' : '');
+export const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const D = d => new Date(d + 'T12:00:00');
+export const iso = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+export const addDays = (d, n) => { const x = D(d); x.setDate(x.getDate() + n); return iso(x); };
+export const dow = d => D(d).getDay();
+export const fday = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => D(d).toLocaleDateString('es-CL', o);
+export const cap = s => s[0].toUpperCase() + s.slice(1);
+export const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+export function nowIn(tz = 'America/Santiago') {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { d: `${p.year}-${p.month}-${p.day}`, m: +p.hour * 60 + +p.minute };
+}
+export const relDay = (d, today) => d === today ? 'Hoy' : d === addDays(today, 1) ? 'Mañana' : cap(fday(d, { weekday: 'long', day: 'numeric', month: 'short' }));
+export const fphone = p => /^569\d{8}$/.test(p || '') ? `+56 9 ${p.slice(3, 7)} ${p.slice(7)}` : p ? '+' + p : '';
+export const wa = (p, t) => `https://wa.me/${p || ''}?text=${encodeURIComponent(t)}`;
+export const store = {
+  get(k, d = null) { try { return JSON.parse(localStorage.getItem('lvlup-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('lvlup-' + k, JSON.stringify(v)); } catch { } }
+};
+export const baseUrl = slug => (DEMO ? 'https://tu-sitio.cl/' : location.origin + location.pathname) + '?b=' + slug;
+export function qr(text) {
+  const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let p = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) p += `M${x} ${y}h1v1h-1z`;
+  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Código QR" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path fill="#0a2a23" d="${p}"/></svg>`;
+}
+let tt;
+export function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.className = bad ? 'on bad' : 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 4200); }
+// Ejecuta algo asíncrono con el botón ocupado y muestra el error en palabras
+export async function run(btn, fn) {
+  if (btn?.disabled) return; if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+  try { return await fn(); } catch (e) { toast(e.message || 'Algo falló. Intenta de nuevo.', true); }
+  finally { if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
+}
+export function modal(title, html, acts = {}) {
+  const d = $('#dlg');
+  d.innerHTML = `<header><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Cerrar">${ico.x}</button></header><div class="mbody">${html}</div>`;
+  bind(d, { close: () => d.close(), ...acts }); if (!d.open) d.showModal(); d.scrollTop = 0; return d;
+}
+export const closeModal = () => $('#dlg').close();
+export function confirmBox(title, text, label, fn) {
+  modal(title, `<p>${esc(text)}</p><div class="row"><button class="btn alt" data-act="close">Volver</button><button class="btn bad" data-act="yes">${esc(label)}</button></div>`,
+    { yes: b => run(b, async () => { await fn(); closeModal(); }) });
+}
+// data-act="nombre" en cualquier botón, formulario o campo
+export function bind(root, acts) {
+  root.onclick = e => { const b = e.target.closest('[data-act]'); if (b && root.contains(b) && !/^(FORM|SELECT|INPUT)$/.test(b.tagName)) { acts[b.dataset.act]?.(b, e); } };
+  root.onsubmit = e => { e.preventDefault(); const f = e.target; acts[f.dataset.act]?.(f.querySelector('[type=submit]'), Object.fromEntries(new FormData(f)), f); };
+  root.onchange = e => { const b = e.target.closest('select[data-act],input[data-act]'); if (b) acts[b.dataset.act]?.(b, e); };
+  root.oninput = e => { const b = e.target.closest('[data-in]'); if (b) acts[b.dataset.in]?.(b, e); };
+}
+export async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copiado.'); } catch { modal('Copia este texto', `<textarea rows="4" readonly>${esc(t)}</textarea>`); } }
+export function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }
+const I = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+export const ico = {
+  x: I('<path d="M6 6l12 12M18 6 6 18"/>'), scissors: I('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>'),
+  cal: I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'), card: I('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>'),
+  people: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>'), bars: I('<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>'),
+  gear: I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'), clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  l: I('<path d="M15 5l-7 7 7 7"/>'), r: I('<path d="M9 5l7 7-7 7"/>'), plus: I('<path d="M12 5v14M5 12h14"/>'), scan: I('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>'),
+  gift: I('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8S10 3 7.500 4 8 8 12 8zm0 0s2-5 4.500-4-.5 4-4.500 4z"/>')
+};
+// La tarjeta wallet de fidelización: la misma en el celular del cliente y en el panel
+export function walletCard(c, shop) {
+  const need = shop.stamps_need, n = Math.min(c.stamps, need), full = c.stamps >= need;
+  return `<div class="card">
+  <div class="chead"><div><div class="big">${esc(shop.name)}</div><small>Tarjeta de fidelización</small></div><div class="cnt"><div class="big">${n}/${need}</div><small>sellos</small></div></div>
+  <div class="stamps" style="--c:${need % 5 === 0 ? 5 : need % 4 === 0 ? 4 : need < 5 ? need : 6}">${Array.from({ length: need }, (_, i) => i < n ? `<div class="st on">${ico.scissors}</div>` : `<div class="st${i === need - 1 ? ' gift' : ''}">${i === need - 1 ? ico.gift : ''}</div>`).join('')}</div>
+  <div class="cfoot"><div><div class="who">${esc(c.name)}</div><div class="id">${esc(c.code)}</div><small>Premio: ${esc(shop.reward)}</small></div><button class="qrb" data-act="bigqr" data-q="${esc(c.token)}" aria-label="Agrandar código QR">${qr(c.token)}</button></div>
+  ${full ? `<div class="reward">¡Tarjeta completa! Tienes ${esc(shop.reward.toLowerCase())} para canjear.</div>` : ''}</div>`;
+}
+export const bigQr = b => modal('Muestra este código en caja', `<div class="bigqr">${qr(b.dataset.q)}</div>`);
