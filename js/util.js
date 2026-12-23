@@ -74,8 +74,10 @@ export const ico = {
 // Colores de cada barbería, eligiendo solo textos que se leen bien sobre ellos
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, on = h => con(h, '#f3efe2') >= con(h, '#14120c') ? '#f3efe2' : '#14120c';
+// Sin barbería se usan los colores de Level Cutz: blanco y negro
 export function theme(s) {
-  const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#0f3d33', a = ok(s?.accent) ? s.accent : '#d4ad3b', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
+  document.documentElement.classList.toggle('bw', !s?.color);
+  const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#101113', a = ok(s?.accent) ? s.accent : '#ffffff', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
   Object.entries({ card: c, brass: a, oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
   $('meta[name=theme-color]')?.setAttribute('content', c);
 }
