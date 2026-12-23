@@ -84,6 +84,7 @@ const F = {
   ag_confirm: ({ p_token }) => { const a = byTok(p_token); if (a?.status !== 'confirmed' || abs(a.d, a.m) < now()) fail('Esta reserva ya no se puede confirmar.'); a.sure = true; },
   ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: S.services.find(s => s.id === p.p_service).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
   ag_waits: () => (S.waits || []).filter(w => w.d >= nowIn().d).sort((a, b) => a.d < b.d ? -1 : 1), ag_wait_done: ({ p_id }) => { S.waits = S.waits.filter(w => w.id !== p_id); },
+  ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
   ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
   ag_news: ({ p_since }) => ({ at: Date.now(), items: p_since ? S.appts.filter(a => a.source === 'web' && a.status === 'confirmed' && a.made > p_since).map(a => ({ ...J(a), name: C(a.customer_id).name })) : [] }),
   ag_cancel: ({ p_token }) => { mine(p_token).status = 'cancelled'; },

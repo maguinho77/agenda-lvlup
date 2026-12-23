@@ -17,7 +17,7 @@ returning code;
 4. Abre `https://TU-USUARIO.github.io/agenda-lvlup/#crear`, escribe el código, tu correo y una contraseña, y crea la primera barbería.
 5. En Ajustes revisa servicios, precios, horarios y tarjeta. En "Link y QR" está el link para tus clientes.
 
-La base (`001_agenda.sql` y `002_mejoras.sql`) y la función `ag-signup` ya están instaladas en ese proyecto. `js/config.js` ya apunta a él; la clave que contiene es la pública.
+La base (`001_agenda.sql`, `002_mejoras.sql` y `003_marca.sql`) y la función `ag-signup` ya están instaladas en ese proyecto. `js/config.js` ya apunta a él; la clave que contiene es la pública.
 
 ## Vender a otra barbería
 
@@ -44,7 +44,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql` y `supabase/002_mejoras.sql` en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql` y `003_marca.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup` con la verificación JWT desactivada (la función revisa el código por su cuenta) y cambia `url` y `key` en `js/config.js`.
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 

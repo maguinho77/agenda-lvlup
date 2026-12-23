@@ -32,7 +32,7 @@ export function qr(text) {
   const q = window.qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(); let p = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) p += `M${x} ${y}h1v1h-1z`;
-  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Código QR" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path fill="#0a2a23" d="${p}"/></svg>`;
+  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Código QR" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path fill="#101513" d="${p}"/></svg>`;
 }
 let tt;
 export function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.className = bad ? 'on bad' : 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 4200); }
@@ -70,11 +70,31 @@ export const ico = {
   l: I('<path d="M15 5l-7 7 7 7"/>'), r: I('<path d="M9 5l7 7-7 7"/>'), plus: I('<path d="M12 5v14M5 12h14"/>'), scan: I('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>'),
   gift: I('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8S10 3 7.500 4 8 8 12 8zm0 0s2-5 4.500-4-.5 4-4.500 4z"/>')
 };
+// Colores de cada barbería, eligiendo solo textos que se leen bien sobre ellos
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, on = h => con(h, '#f3efe2') >= con(h, '#14120c') ? '#f3efe2' : '#14120c';
+export function theme(s) {
+  const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#0f3d33', a = ok(s?.accent) ? s.accent : '#d4ad3b', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
+  Object.entries({ card: c, brass: a, oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
+  $('meta[name=theme-color]')?.setAttribute('content', c);
+}
+export const pic = (src, cls, alt = '') => /^data:image\/(webp|png|jpeg);base64,/.test(src || '') ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}">` : '';
+// Achica una imagen en el navegador hasta que quepa en `max` caracteres
+export async function shrink(file, size, max, square) {
+  const i = new Image(), u = URL.createObjectURL(file); i.src = u; try { await i.decode(); } catch { throw new Error('No pudimos leer esa imagen. Usa un archivo JPG o PNG.'); }
+  for (let s = size; s >= 48; s = Math.round(s * .8)) {
+    const k = square ? Math.min(i.naturalWidth, i.naturalHeight) : 0, f = Math.min(1, s / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+    c.width = square ? s : Math.max(1, Math.round(i.naturalWidth * f)); c.height = square ? s : Math.max(1, Math.round(i.naturalHeight * f)); const x = c.getContext('2d');
+    square ? x.drawImage(i, (i.naturalWidth - k) / 2, (i.naturalHeight - k) / 2, k, k, 0, 0, s, s) : x.drawImage(i, 0, 0, c.width, c.height);
+    const o = [c.toDataURL('image/webp', .86), ...(square ? [c.toDataURL('image/jpeg', .82)] : [])].sort((p, q) => p.length - q.length)[0]; if (o.length <= max) { URL.revokeObjectURL(u); return o; }
+  }
+  throw new Error('Usa una imagen más liviana.');
+}
 // La tarjeta wallet de fidelización: la misma en el celular del cliente y en el panel
 export function walletCard(c, shop) {
   const need = shop.stamps_need, n = Math.min(c.stamps, need), full = c.stamps >= need;
   return `<div class="card">
-  <div class="chead"><div><div class="big">${esc(shop.name)}</div><small>Tarjeta de fidelización</small></div><div class="cnt"><div class="big">${n}/${need}</div><small>sellos</small></div></div>
+  <div class="chead"><div class="nm">${pic(shop.logo, 'logo')}<div><div class="big">${esc(shop.name)}</div><small>Tarjeta de fidelización</small></div></div><div class="cnt"><div class="big">${n}/${need}</div><small>sellos</small></div></div>
   <div class="stamps" style="--c:${need % 5 === 0 ? 5 : need % 4 === 0 ? 4 : need < 5 ? need : 6}">${Array.from({ length: need }, (_, i) => i < n ? `<div class="st on">${ico.scissors}</div>` : `<div class="st${i === need - 1 ? ' gift' : ''}">${i === need - 1 ? ico.gift : ''}</div>`).join('')}</div>
   <div class="cfoot"><div><div class="who">${esc(c.name)}</div><div class="id">${esc(c.code)}</div><small>Premio: ${esc(shop.reward)}</small></div><button class="qrb" data-act="bigqr" data-q="${esc(c.token)}" aria-label="Agrandar código QR">${qr(c.token)}</button></div>
   ${full ? `<div class="reward">¡Tarjeta completa! Tienes ${esc(shop.reward.toLowerCase())} para canjear.</div>` : ''}</div>`;

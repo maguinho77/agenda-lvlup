@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic } from './util.js';
 import { api } from './api.js';
 let B = null, shop, root, installEvt;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
@@ -6,7 +6,7 @@ const cardKey = () => 'card-' + shop.slug, apKey = () => 'appts-' + shop.slug;
 const getCard = () => store.get(cardKey());
 
 export async function cliente(el, h, sh) {
-  root = el; shop = sh;
+  root = el; shop = sh; theme(shop);
   if (h.startsWith('t-')) { store.set(cardKey(), h.slice(2)); h = 'tarjeta'; }
   if (h.startsWith('c-')) { const t = h.slice(2), l = store.get(apKey(), []); if (!l.includes(t)) store.set(apKey(), [...l, t]); shell('mis-horas'); await horas(); return manage(t); }
   const v = ['mis-horas', 'tarjeta'].includes(h) ? h : 'reservar'; shell(v);
@@ -16,8 +16,8 @@ function shell(v) {
   const n = nowIn(shop.tz), t = shop.hours.find(x => x.dow === dow(n.d));
   const open = !t ? 'Hoy cerrado' : n.m < t.from ? `Hoy abre a las ${hm(t.from)}` : n.m < t.to ? `Abierto hasta las ${hm(t.to)}` : 'Cerrado por hoy';
   const tab = (id, i, l) => `<a href="#${id}"${v === id ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`;
-  root.innerHTML = `<header class="top"><div class="in shop"><div><h1>${esc(shop.name)}</h1>${v === 'reservar' && shop.about ? `<p>${esc(shop.about)}</p>` : ''}
-    <div class="facts"><button data-act="hrs" style="text-decoration:underline">${open}</button>${shop.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}" target="_blank" rel="noopener">${esc(shop.address)}</a>` : ''}${shop.phone ? `<a href="${wa(shop.phone, 'Hola, tengo una consulta')}" target="_blank" rel="noopener">WhatsApp ${fphone(shop.phone)}</a>` : ''}${shop.instagram ? `<a href="https://instagram.com/${esc(shop.instagram)}" target="_blank" rel="noopener">@${esc(shop.instagram)}</a>` : ''}</div></div>
+  root.innerHTML = `<header class="top"><div class="in shop"><div class="brand">${pic(shop.logo, 'logo', shop.name)}<div><h1>${esc(shop.name)}</h1>${v === 'reservar' && shop.about ? `<p>${esc(shop.about)}</p>` : ''}
+    <div class="facts"><button data-act="hrs" style="text-decoration:underline">${open}</button>${shop.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}" target="_blank" rel="noopener">${esc(shop.address)}</a>` : ''}${shop.phone ? `<a href="${wa(shop.phone, 'Hola, tengo una consulta')}" target="_blank" rel="noopener">WhatsApp ${fphone(shop.phone)}</a>` : ''}${shop.instagram ? `<a href="https://instagram.com/${esc(shop.instagram)}" target="_blank" rel="noopener">@${esc(shop.instagram)}</a>` : ''}</div></div></div>
     <nav class="tabs" aria-label="Secciones">${tab('reservar', 'cal', 'Reservar')}${tab('mis-horas', 'clock', 'Mis horas')}${shop.stamps_on ? tab('tarjeta', 'card', 'Mi tarjeta') : ''}</nav></div><div class="pole"></div></header>
     <main class="in cli" id="v"></main>
     <footer class="foot">${DEMO ? 'Datos de ejemplo, guardados solo en este navegador. ' : ''}<a href="#panel" style="display:inline-block;padding:10px">Panel de la barbería</a></footer>`;
@@ -37,7 +37,7 @@ function draw() {
   const s = svc(), bs = s ? shop.barbers.filter(b => !b.service_ids || b.service_ids.includes(s.id)) : [];
   V(`<div class="book"><div>
   <section class="step"><h2>¿Qué te haces?</h2><div class="svcs">${shop.services.map(x => `<button class="svc" data-act="svc" data-id="${x.id}" aria-pressed="${x.id === B.s}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
-  ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${esc(b.name)}<small>${esc(b.bio) || 'Barbero'}</small></button>`).join('')}</div></section>
+  ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip${b.photo ? ' ph' : ''}" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${pic(b.photo, 'face')}<span>${esc(b.name)}<small>${esc(b.bio) || 'Barbero'}</small></span></button>`).join('')}</div></section>
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
   <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}><h2>Tus datos</h2><form data-act="book" id="fb"><div class="row"><div><label for="bn">Nombre</label><input id="bn" name="name" data-in="me" autocomplete="name" required minlength="2" maxlength="60" value="${esc(B.name)}"></div><div><label for="bp">Teléfono</label><input id="bp" name="phone" data-in="me" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678" required value="${esc(B.phone)}"></div></div>
     <label for="bo">Algo que debamos saber (opcional)</label><input id="bo" name="notes" data-in="me" maxlength="300" value="${esc(B.notes)}">
