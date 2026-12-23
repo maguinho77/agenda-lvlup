@@ -116,6 +116,18 @@ select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA'); select p
 select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:text/html;base64,AAAA')$$,'No pudimos crear');
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA')$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
 select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','data:image/png;base64,BBBB'); select pg_temp.ok(ag_icon('el-filo') is null and ag_shop('el-filo')->>'icon_v'='','al cambiar el logo el ícono viejo deja de usarse');
+-- Perfil
+insert into v select 'pf',ag_profile_create('el-filo',' María  José ','Pérez','9 7777 1111','data:image/webp;base64,AAAA',true)->>'card';
+select pg_temp.ok(ag_profile(pg_temp.g('pf'))->>'first'='María José' and ag_profile(pg_temp.g('pf'))->>'last'='Pérez' and ag_profile(pg_temp.g('pf'))->>'photo'<>'','el perfil guarda nombre, apellido y foto');
+select pg_temp.ok(ag_profile_create('el-filo','Otra','Persona','+56 9 7777 1111','',true)='{"exists":true}' and ag_profile(pg_temp.g('pf'))->>'name'='María José Pérez','un número repetido no entrega ni cambia el perfil');
+select pg_temp.fails($$select ag_profile_create('el-filo','Ana','','9 7777 2222','',true)$$,'apellido'); select pg_temp.fails($$select ag_profile_create('el-filo','Ana','Paz','9 7777 2222','',false)$$,'Falta aceptar');
+select pg_temp.fails($$select ag_profile_create('el-filo','Ana','Paz','9 7777 2222','data:image/svg+xml;base64,AAAA',true)$$,'esa foto'); insert into v select 'pf2',ag_profile_create('el-filo','Ana','Paz','9 7777 2222','',true)->>'card';
+select pg_temp.fails($$select ag_profile_save(pg_temp.g('pf2'),'Ana','Paz','977771111','',true)$$,'ya tiene otro perfil'); select pg_temp.fails($$select ag_profile_save('no-existe','Ana','Paz','977773333','',true)$$,'No encontramos');
+select ag_profile_save(pg_temp.g('pf2'),'Ana','Paz Soto','977773333','',true); select pg_temp.ok(ag_profile(pg_temp.g('pf2'))->>'phone'='56977773333' and ag_profile(pg_temp.g('pf2'))->>'last'='Paz Soto','el cliente edita su perfil');
+insert into v select 'pfi',x->>'id' from jsonb_array_elements(ag_customers_list(pg_temp.g('z')::uuid)) x where x->>'name'='María José Pérez' and (x->>'photo')::boolean;
+select pg_temp.ok(ag_customer_photo(pg_temp.g('pfi')::uuid)='data:image/webp;base64,AAAA','el equipo ve la foto');
+select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_customer_photo(pg_temp.g('pfi')::uuid)$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select pg_temp.ok(ag_customer_photo(pg_temp.g('pfi')::uuid,true)='','el equipo puede quitar la foto');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);
