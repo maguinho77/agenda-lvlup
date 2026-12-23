@@ -3,10 +3,10 @@
 <script>/* El sitio antiguo lleva al nuevo, conservando el link de la barbería, la tarjeta o la reserva */
 if(location.hostname==="maguinho77.github.io")location.replace("https://agenda-lvlup.lvlcutz.workers.dev/barberias"+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LvL Up, agenda y tarjeta de sellos para barberías</title>
+<title>Level Cutz, agenda y tarjeta de sellos para barberías</title>
 <meta name="description" content="Tus clientes reservan solos, abonan su hora y juntan sellos para volver. Pruébalo sin registrarte.">
-<meta property="og:title" content="LvL Up para barberías"><meta property="og:description" content="Reservas en línea, abono y tarjeta de sellos en el celular. Pruébalo sin registrarte."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/img/portada.png">
-<meta name="theme-color" content="#0f3d33"><link rel="icon" href="img/icon-192.png"><link rel="stylesheet" href="css/app.css">
+<meta property="og:title" content="Level Cutz para barberías"><meta property="og:description" content="Reservas en línea, abono y tarjeta de sellos en el celular. Pruébalo sin registrarte."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/img/portada.png">
+<meta name="theme-color" content="#0f3d33"><link rel="icon" type="image/svg+xml" href="img/icon.svg"><link rel="stylesheet" href="css/app.css">
 <style>
 .bar1{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px}.bar1 .big{font-size:30px;color:var(--brass)}.bar1 a{color:var(--oncard)}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:50px;align-items:center;padding-top:40px;padding-bottom:60px}
@@ -19,7 +19,7 @@ section.s{padding:64px 0}.s h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:26
 @media(max-width:860px){.hero,.ask{grid-template-columns:minmax(0,1fr);gap:36px}.hero{padding-top:26px}.fl,.hw ol{grid-template-columns:minmax(0,1fr);gap:24px}section.s{padding:46px 0}.duo .ticket{margin-top:-50px;width:220px}}
 .ft{padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
 </style></head><body>
-<header class="top"><div class="in bar1"><span class="big">LvL Up</span><a href="./#panel">Entrar a mi panel</a></div>
+<header class="top"><div class="in bar1"><span class="lc" role="img" aria-label="Level Cutz"></span><a href="./#panel">Entrar a mi panel</a></div>
 <div class="in hero"><div><h1>Menos sillas vacías. Clientes que vuelven.</h1><p>Tus clientes reservan desde el celular, abonan su hora y juntan sellos en cada corte. Tú ves todo el día en una sola pantalla.</p>
 <div class="row tight"><a class="btn gold" href="./?demo">Probar como cliente</a><a class="btn alt" href="./?demo#panel">Probar como barbería</a></div><p style="font-size:15px;margin:14px 0 0">Es una barbería de ejemplo. No tienes que registrarte.</p></div>
 <div class="duo" aria-hidden="true"><div id="wc"></div><div class="ticket"><div class="pole"></div><div class="tk"><h2>Tu turno</h2><div class="big t">10:30</div><div class="on">Corte + barba con Nico</div></div></div></div></div><div class="pole"></div></header>
@@ -38,7 +38,7 @@ section.s{padding:64px 0}.s h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:26
 <details><summary>¿Cada barbero puede tener su acceso?</summary><p>Sí. Ve la agenda, los clientes y los sellos. Los precios, horarios y ajustes los cambia solo el dueño.</p></details>
 <details><summary>¿Los clientes siguen siendo míos?</summary><p>Sí. Puedes descargar tu lista cuando quieras. Otras barberías no pueden verla.</p></details></div>
 <div class="pane" id="contacto"><h2>Pide tu demostración</h2><p>Déjanos tus datos y te escribimos por WhatsApp.</p><form id="f"><label for="l1">Tu nombre</label><input id="l1" name="name" autocomplete="name" required minlength="2" maxlength="60"><label for="l2">Tu barbería</label><input id="l2" name="shop" autocomplete="organization" required minlength="2" maxlength="60"><label for="l3">WhatsApp</label><input id="l3" name="phone" type="tel" autocomplete="tel" placeholder="9 1234 5678" required><label for="l4">¿Cuántos barberos son? (opcional)</label><input id="l4" name="note" maxlength="100"><label class="chk"><input type="checkbox" name="ok" required><span>Acepto que me contacten por WhatsApp. <a href="privacidad.html">Ver privacidad</a></span></label><button class="btn wide" type="submit">Pedir demostración</button></form><p id="ok" class="note" role="status" hidden style="margin:14px 0 0"></p></div></div></section></main>
-<footer class="in ft"><span>LvL Up. Cada visita cuenta. Cada cliente importa.</span><a href="privacidad.html">Privacidad</a></footer>
+<footer class="in ft"><span>Level Cutz. Cada visita cuenta. Cada cliente importa.</span><a href="privacidad.html">Privacidad</a></footer>
 <dialog id="dlg"></dialog><div id="toast" role="status" aria-live="polite"></div>
 <script src="js/config.js"></script><script src="vendor/qrcode.js"></script>
 <script type="module">

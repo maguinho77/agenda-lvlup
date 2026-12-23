@@ -133,3 +133,4 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}.pal{display:inline-fle
 .bar2{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}.bar2 .big{font-size:28px;color:var(--namec)}.bar2 button{color:var(--oncard);min-height:44px}
 .how{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:4px 14px}.how legend{font-size:14px;color:var(--mut);padding:0 4px}.how .chk{margin:10px 0}.pay .btn{flex:1 1 200px}
 .mtop select{width:auto;max-width:46vw;min-height:44px;background:var(--deep);color:var(--oncard);border-color:#ffffff33}
+.lc{display:block;width:70px;aspect-ratio:844/874;background:currentColor;-webkit-mask:url(../img/level-cutz.svg) center/contain no-repeat;mask:url(../img/level-cutz.svg) center/contain no-repeat}.login .lc{width:112px;margin-bottom:26px}

@@ -1,4 +1,4 @@
-# Agenda LvL Up
+# Agenda Level Cutz
 
 App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript sin compilar, con Supabase como servidor. Todo en planes gratis.
 
