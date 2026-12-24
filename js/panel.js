@@ -86,7 +86,7 @@ function drawDay() {
   const pos = (m, d) => `top:calc(${m - a0}*var(--px));height:calc(${d}*var(--px))`;
   const col = b => {
     const h = b.hours.filter(h => h.dow === dow(day)).sort((x, y) => x.from - y.from); let c = a0, off = '';
-    for (const x of [...h, { from: a1, to: a1 }]) { if (x.from > c) off += `<div class="off" style="${pos(c, x.from - c)}"></div>`; c = Math.max(c, x.to); }
+    for (const x of [...h, { from: a1, to: a1 }]) { if (x.from > c) off += `<div class="cerrado" style="${pos(c, x.from - c)}"></div>`; c = Math.max(c, x.to); }
     const bk = data.blocks.filter(k => !k.barber_id || k.barber_id === b.id).map(k => { const s = k.d < day ? a0 : Math.max(a0, k.m), dd = Math.round((new Date(day) - new Date(k.d)) / 864e5) * 1440, e = Math.min(a1, k.m + k.dur - dd); return e > s ? `<button class="ap bk" data-act="blk" data-id="${k.id}" style="${pos(s, e - s)}"><b>${esc(k.reason || 'Bloqueado')}</b></button>` : ''; }).join('');
     const ap = live.filter(a => a.barber_id === b.id).map(a => { const late = a.status === 'confirmed' && (day < n.d || (day === n.d && a.m + a.dur <= n.m)); return `<button class="ap ${a.status}${late ? ' late' : ''}${a.dur < 25 ? ' sm' : ''}" data-act="ap" data-id="${a.id}" style="${pos(a.m, a.dur)}"><b>${hm(a.m)} ${esc(a.name)}</b><span>${esc(a.service)}${a.sure && a.status === 'confirmed' ? ', confirmó' : ''}${a.paid_amount ? (a.paid_amount >= a.price ? ', pagado' : ', abonó') : a.deposit && !a.paid && a.status === 'confirmed' ? ', falta pago' : ''}</span></button>`; }).join('');
     return `<div class="col" data-act="slot" data-b="${b.id}" data-a0="${a0}">${off}${bk}${ap}${day === n.d && n.m > a0 && n.m < a1 ? `<div class="now" style="top:calc(${n.m - a0}*var(--px))"></div>` : ''}</div>`;
