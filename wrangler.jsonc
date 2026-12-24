@@ -6,5 +6,7 @@
   "workers_dev": true,
   "assets": { "directory": "./" },
   // La clave "publishable" es pública por diseño (es la misma de js/config.js)
-  "vars": { "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" }
+  "vars": { "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" },
+  // Vistas previas de cada pull request: sin conexión a la base real. La página usa datos de ejemplo (demo en js/config.js)
+  "previews": { "vars": { "SB_URL": "https://sin-base.invalid", "SB_KEY": "vista-previa" } }
 }
