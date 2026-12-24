@@ -2,6 +2,7 @@ import { CFG, DEMO, EMBED, $, store, esc, bind, toast } from './util.js';
 import { api } from './api.js';
 import { cliente } from './cliente.js';
 import { panel } from './panel.js';
+import './mover.js';
 const app = $('#app'), qs = new URLSearchParams(location.search);
 // Si la barbería cambió de link, el antiguo sigue sirviendo y se conserva el perfil guardado en el celular
 function mudado(b) {
