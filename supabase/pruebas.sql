@@ -170,31 +170,31 @@ select pg_temp.como('00000000-0000-0000-0000-000000000001'); select pg_temp.fail
 select pg_temp.ok((ag_me()->>'platform')::boolean and jsonb_array_length(ag_admin()->'shops')=2,'el administrador general conserva la plataforma');
 reset role; select pg_temp.ok((select not mp_on and not flow_on and pay_local and deposit=0 and pay_info='' from ag_businesses where id=pg_temp.g('z')::uuid) and (select count(*)=0 from vault.secrets),'al traspasar se borran las claves de pago');
 -- Varios servicios en una reserva (Level Glow)
-insert into ag_codes(code,kind) values ('CCCC','shop'); set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002');
-insert into v select 'g',ag_use_code_belleza('CCCC','Casa Pétalo','casa-petalo','Cami');
-create function pg_temp.s(n text) returns uuid language sql as $$ select (x->>'id')::uuid from jsonb_array_elements(ag_shop('casa-petalo')->'services') x where x->>'name'=n $$; grant execute on function pg_temp.s(text) to public;
+insert into ag_codes(code,kind) values ('SERV','shop'); set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002');
+insert into v select 'g',ag_use_code_belleza('SERV','Casa Varios','casa-varios','Cami');
+create function pg_temp.s(n text) returns uuid language sql as $$ select (x->>'id')::uuid from jsonb_array_elements(ag_shop('casa-varios')->'services') x where x->>'name'=n $$; grant execute on function pg_temp.s(text) to public;
 select ag_save_barber(pg_temp.g('g')::uuid,jsonb_build_object('name','Fran','service_ids',jsonb_build_array(pg_temp.s('Perfilado de cejas')),'hours','[{"dow":1,"from":540,"to":1260}]'::jsonb));
-insert into v select 'gb',x->>'id' from jsonb_array_elements(ag_shop('casa-petalo')->'barbers') x where x->>'name'='Cami'; insert into v select 'gf',x->>'id' from jsonb_array_elements(ag_shop('casa-petalo')->'barbers') x where x->>'name'='Fran';
+insert into v select 'gb',x->>'id' from jsonb_array_elements(ag_shop('casa-varios')->'barbers') x where x->>'name'='Cami'; insert into v select 'gf',x->>'id' from jsonb_array_elements(ag_shop('casa-varios')->'barbers') x where x->>'name'='Fran';
 reset role; set role anon; select pg_temp.como('');
 -- Cami atiende de 10 a 20: esmaltado (60) + cejas (30) = 90 min, última hora 18:30
-create function pg_temp.sl(e uuid[]) returns jsonb language sql as $$ select ag_slots('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,null,e) $$;
+create function pg_temp.sl(e uuid[]) returns jsonb language sql as $$ select ag_slots('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,null,e) $$;
 select pg_temp.ok(pg_temp.sl(null)->>-1='1140' and pg_temp.sl('{}')=pg_temp.sl(null) and pg_temp.sl(array[pg_temp.s('Perfilado de cejas')])->>-1='1110','la última hora deja espacio para el total');
-select pg_temp.ok(ag_slots('casa-petalo',pg_temp.s('Perfilado de cejas'),null,pg_temp.g('d')::date)->>0='540' and pg_temp.sl(array[pg_temp.s('Perfilado de cejas')])->>0='600','solo cuentan las horas de quien hace todos los servicios');
-select pg_temp.ok(ag_slots('casa-petalo',pg_temp.s('Perfilado de cejas'),pg_temp.g('gf')::uuid,pg_temp.g('d')::date,null,array[pg_temp.s('Esmaltado permanente')])='[]','quien no hace uno de los servicios no ofrece horas');
-insert into v select 'm',ag_book('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,720,'Ana Díaz','912345678','',true,null,array[pg_temp.s('Perfilado de cejas')])::text;
+select pg_temp.ok(ag_slots('casa-varios',pg_temp.s('Perfilado de cejas'),null,pg_temp.g('d')::date)->>0='540' and pg_temp.sl(array[pg_temp.s('Perfilado de cejas')])->>0='600','solo cuentan las horas de quien hace todos los servicios');
+select pg_temp.ok(ag_slots('casa-varios',pg_temp.s('Perfilado de cejas'),pg_temp.g('gf')::uuid,pg_temp.g('d')::date,null,array[pg_temp.s('Esmaltado permanente')])='[]','quien no hace uno de los servicios no ofrece horas');
+insert into v select 'm',ag_book('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,720,'Ana Díaz','912345678','',true,null,array[pg_temp.s('Perfilado de cejas')])::text;
 select pg_temp.ok(j->>'service'='Esmaltado permanente + Perfilado de cejas' and j->>'price'='25000' and j->>'dur'='90' and j->>'barber'='Cami' and jsonb_array_length(j->'service_ids')=2,'suma nombre, precio y duración: '||(j-'token'-'card')::text) from (select pg_temp.g('m')::jsonb j) x;
 select pg_temp.ok(not pg_temp.sl(null) @> '780' and pg_temp.sl(null) @> '810' and not pg_temp.sl(null) @> '690' and pg_temp.sl(null) @> '660','la reserva ocupa de 12:00 a 13:30');
 select pg_temp.ok(not pg_temp.sl(array[pg_temp.s('Perfilado de cejas')]) @> '660' and pg_temp.sl(array[pg_temp.s('Perfilado de cejas')]) @> '630','no ofrece una hora si el total se topa con la siguiente');
-select pg_temp.fails($$select ag_book('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,660,'Beto','987654321','',true,null,array[pg_temp.s('Perfilado de cejas')])$$,'ya no está disponible');
-select pg_temp.fails($$select ag_book('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,900,'Beto','987654321','',true,null,array[pg_temp.s('Esmaltado permanente')])$$,'Revisa los servicios');
-select pg_temp.fails($$select ag_book('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,900,'Beto','987654321','',true,null,array[pg_temp.g('s9')::uuid])$$,'Revisa los servicios');
+select pg_temp.fails($$select ag_book('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,660,'Beto','987654321','',true,null,array[pg_temp.s('Perfilado de cejas')])$$,'ya no está disponible');
+select pg_temp.fails($$select ag_book('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,900,'Beto','987654321','',true,null,array[pg_temp.s('Esmaltado permanente')])$$,'Revisa los servicios');
+select pg_temp.fails($$select ag_book('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,900,'Beto','987654321','',true,null,array[pg_temp.g('s9')::uuid])$$,'Revisa los servicios');
 -- Mover: basta el token para que el cálculo use el total, y la reserva no se topa consigo misma
-create function pg_temp.mv() returns jsonb language sql as $$ select ag_slots('casa-petalo',pg_temp.s('Esmaltado permanente'),pg_temp.g('gb')::uuid,pg_temp.g('d')::date,pg_temp.g('m')::jsonb->>'token') $$;
-select pg_temp.ok(pg_temp.mv()->>-1='1110' and pg_temp.mv() @> '750' and ag_days('casa-petalo',pg_temp.s('Esmaltado permanente'),pg_temp.g('gb')::uuid,pg_temp.g('d')::date,1,pg_temp.g('m')::jsonb->>'token')->>pg_temp.g('d')=jsonb_array_length(pg_temp.mv())::text,'al mover se respeta el total');
+create function pg_temp.mv() returns jsonb language sql as $$ select ag_slots('casa-varios',pg_temp.s('Esmaltado permanente'),pg_temp.g('gb')::uuid,pg_temp.g('d')::date,pg_temp.g('m')::jsonb->>'token') $$;
+select pg_temp.ok(pg_temp.mv()->>-1='1110' and pg_temp.mv() @> '750' and ag_days('casa-varios',pg_temp.s('Esmaltado permanente'),pg_temp.g('gb')::uuid,pg_temp.g('d')::date,1,pg_temp.g('m')::jsonb->>'token')->>pg_temp.g('d')=jsonb_array_length(pg_temp.mv())::text,'al mover se respeta el total');
 select pg_temp.fails($$select ag_move(pg_temp.g('m')::jsonb->>'token',pg_temp.g('d')::date,1140)$$,'ya no está disponible');
 select pg_temp.ok(j->>'m'='750' and j->>'dur'='90','mover conserva la duración total') from (select ag_move(pg_temp.g('m')::jsonb->>'token',pg_temp.g('d')::date,750) j) x;
-select ag_wait('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,'Caro','911112222',true,array[pg_temp.s('Perfilado de cejas')]);
-select pg_temp.fails($$select ag_wait('casa-petalo',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,'Caro','911112222',true,array[pg_temp.g('s9')::uuid])$$,'Elige un servicio');
+select ag_wait('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,'Caro','911112222',true,array[pg_temp.s('Perfilado de cejas')]);
+select pg_temp.fails($$select ag_wait('casa-varios',pg_temp.s('Esmaltado permanente'),null,pg_temp.g('d')::date,'Caro','911112222',true,array[pg_temp.g('s9')::uuid])$$,'Elige un servicio');
 reset role; set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002');
 select pg_temp.ok(ag_waits(pg_temp.g('g')::uuid)->0->>'service'='Esmaltado permanente + Perfilado de cejas','la espera muestra todos los servicios');
 -- Un sello por visita, aunque el primer servicio no sume
