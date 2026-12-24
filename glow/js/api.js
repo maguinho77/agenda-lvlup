@@ -33,7 +33,7 @@ export async function pay(body, withUser) {
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },
-  async signup(code, email, password) { await call('/functions/v1/ag-signup', { code, email, password }); await this.login(email, password); },
+  async signup(code, email, password) { if (DEMO) throw new Error('En la demostración no se crean cuentas.'); await call('/functions/v1/ag-signup', { code, email, password }); await this.login(email, password); },
   async password(p) { if (DEMO) return; await call('/auth/v1/user', { password: p }, await token(), 'PUT'); },
   async logout() { if (DEMO) return store.set('in', false); const t = ses?.at; setSes(null); try { await call('/auth/v1/logout?scope=local', {}, t); } catch { } }
 };

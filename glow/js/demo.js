@@ -90,6 +90,7 @@ const F = {
   ag_appt: ({ p_token }) => { const a = byTok(p_token); return a ? { ...J(a), slug: S.biz.slug, pay_info: a.deposit && !a.paid && a.status === 'confirmed' ? S.biz.pay_info || '' : '' } : null; },
   ag_confirm: ({ p_token }) => { const a = byTok(p_token); if (a?.status !== 'confirmed' || abs(a.d, a.m) < now()) fail('Esta reserva ya no se puede confirmar.'); a.sure = true; },
   ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: S.services.find(s => s.id === p.p_service).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
+  ag_lead: p => { if (!p.p_consent) fail('Falta aceptar que te contactemos.'); if (p.p_name.trim().length < 2 || p.p_shop.trim().length < 2) fail('Escribe tu nombre y el de tu salón.'); (S.leads ??= []).push({ id: rid(), name: p.p_name.trim(), shop: p.p_shop.trim(), phone: phone(p.p_phone), note: p.p_note || '', created_at: new Date().toISOString() }); },
   ag_waits: () => (S.waits || []).filter(w => w.d >= nowIn().d).sort((a, b) => a.d < b.d ? -1 : 1), ag_wait_done: ({ p_id }) => { S.waits = S.waits.filter(w => w.id !== p_id); },
   ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
   ag_paid: ({ p_id, p_on }) => { const a = S.appts.find(a => a.id === p_id); if (a.provider) fail('Este pago se confirmó en línea y no se puede cambiar a mano.'); a.paid = p_on; a.paid_amount = p_on ? a.deposit : 0; },
@@ -97,7 +98,7 @@ const F = {
   ag_save_gateway: p => { if (p.p_on && String(p.p_key || '').trim().length < 10) fail(p.p_provider === 'mp' ? 'Pega el Access Token de Mercado Pago.' : 'Pega la API Key de Flow.'); S.biz[p.p_provider + '_on'] = p.p_on; if (!S.biz.mp_on && !S.biz.flow_on) S.biz.pay_local = true; },
   ag_save_paylocal: ({ p_on }) => { if (!p_on && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta Mercado Pago o Flow antes de quitar el pago en el local.'); S.biz.pay_local = p_on; },
   ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5 && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta una forma de pago en línea o escribe tus datos de transferencia.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
-  ag_transfer: () => rid().slice(0, 12).toUpperCase(), ag_leads_list: () => [], ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
+  ag_transfer: () => rid().slice(0, 12).toUpperCase(), ag_leads_list: () => [...(S.leads || [])].reverse(), ag_lead_done: ({ p_id }) => { S.leads = S.leads.filter(l => l.id !== p_id); }, ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
   ag_news: ({ p_since }) => { const w = a => ({ ...J(a), name: C(a.customer_id).name }), isNew = a => a.source === 'web' && a.made > p_since; return { at: Date.now(), items: p_since ? S.appts.filter(a => isNew(a) && a.status === 'confirmed').map(w) : [],
     changes: p_since ? S.appts.filter(a => a.changed > p_since && (a.change === 'cancel' ? a.status === 'cancelled' : a.status === 'confirmed' && !isNew(a))).map(a => ({ ...w(a), change: a.change, from_d: a.from_d })) : [] }; },
   ag_cancel: ({ p_token }) => { Object.assign(mine(p_token), { status: 'cancelled', change: 'cancel', changed: Date.now() }); },
@@ -128,5 +129,5 @@ const F = {
   ag_revoke: () => { }, ag_admin: () => ({ shops: [{ id: 'z', name: S.biz.name, slug: S.biz.slug, active: S.biz.active, created: Date.now() - 40 * 864e5, month: S.appts.length }], codes: S.codes.filter(k => k.shop) }),
   ag_admin_code: ({ p_note }) => { const code = rid().slice(0, 12).toUpperCase(); S.codes.push({ shop: 1, code, note: p_note }); return code; }, ag_admin_active: ({ p_on }) => { S.biz.active = p_on; }
 };
-export async function demo(fn, args) { if (!S) start(); const r = F[fn](args); save(); return r === undefined ? null : structuredClone(r); }
+export async function demo(fn, args) { if (!S) start(); if (!F[fn]) fail('Esto no está disponible en la demostración.'); const r = F[fn](args); save(); return r === undefined ? null : structuredClone(r); }
 export function resetDemo() { ['demo', 'card-casa-petalo', 'appts-casa-petalo', 'in'].forEach(k => { try { localStorage.removeItem('glow-' + k); } catch { } }); S = null; }
