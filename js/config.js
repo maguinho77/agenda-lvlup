@@ -4,5 +4,6 @@ window.CFG = {
   key: 'sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv',
   slug: '',        // link de tu barbería por defecto, por ejemplo 'el-filo'
   mudados: { '807studio': '307studio' },   // links antiguos que llevan a la barbería con su link nuevo
-  demo: false      // true = datos de ejemplo guardados solo en el navegador
+  // true = datos de ejemplo guardados solo en el navegador. Las vistas previas de Cloudflare (rama-agenda-lvlup...) siempre los usan, para no tocar los datos reales
+  demo: /-(agenda-lvlup|level-glow)\.[^.]+\.workers\.dev$/.test(location.hostname)
 };
