@@ -1,5 +1,5 @@
 import { CFG, DEMO, EMBED, $, store, esc, bind, toast } from './util.js';
-import { api } from './api.js';
+import { api, auth } from './api.js';
 import { cliente } from './cliente.js';
 import { panel } from './panel.js';
 import './mover.js';
@@ -22,9 +22,9 @@ function homeApp(s) {
   if (l.getAttribute('href') !== h) { l.setAttribute('href', h); document.head.append(l); }
 }
 async function route() {
-  const h = location.hash.slice(1), my = ++seq;
+  const h = auth.link(location.hash.slice(1)), my = ++seq;
   try {
-    if (h.startsWith('panel') || h === 'crear') { homeApp(); return await panel(app, h, slug); }
+    if (h.startsWith('panel') || /^(crear|clave|clave-nueva)$/.test(h)) { homeApp(); return await panel(app, h, slug); }
     if (!shop && slug) shop = await api('ag_shop', { p_slug: slug });
     if (my !== seq) return;
     if (!shop) return hello();

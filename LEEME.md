@@ -44,6 +44,29 @@ Panel, "Barberías de la plataforma", "Traspasar". El comprador entra a `#crear`
 
 Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. Ve la agenda, los clientes y los sellos; solo el dueño cambia precios, horarios y ajustes o elimina clientes.
 
+## Recuperar la contraseña por correo
+
+En el panel, "¿Olvidaste tu contraseña?" envía un link para definir una nueva. Sirve en Level Cutz y Level Glow, y cada persona vuelve a la app desde donde lo pidió. El link vence en una hora y sirve una sola vez. Quien ya entró puede cambiarla en Ajustes, Mi cuenta. Si el correo falla, la cambias desde Authentication, Users.
+
+**Se configura una sola vez** en supabase.com, proyecto LvL Up, Authentication:
+
+1. **URL Configuration.** Site URL: `https://agenda-lvlup.lvlcutz.workers.dev/`. En Redirect URLs agrega estas dos, tal cual, con la `/` final:
+   - `https://agenda-lvlup.lvlcutz.workers.dev/`
+   - `https://agenda-lvlup.lvlcutz.workers.dev/glow/`
+
+   Si publicas Level Glow en su propia dirección o cambias de dominio, agrega también esa dirección.
+2. **Emails, SMTP Settings.** Activa "Enable custom SMTP" con los datos de tu servicio de correo. Con una cuenta de Gmail no necesitas dominio propio: servidor `smtp.gmail.com`, puerto `465`, usuario y remitente tu dirección de Gmail, y como clave una "contraseña de aplicación" (se crea en tu cuenta de Google, con la verificación en dos pasos activada). Escribe esa clave solo en Supabase, nunca en este repositorio. Si el servicio tiene seguimiento de clics, desactívalo: rompe el link.
+3. **Emails, Templates, Reset password.** Asunto: `Define tu contraseña nueva`. Mensaje:
+
+```html
+<h2>Define tu contraseña nueva</h2>
+<p>Pediste recuperar el acceso a tu panel. Toca el link para elegir una contraseña nueva:</p>
+<p><a href="{{ .ConfirmationURL }}">Definir contraseña</a></p>
+<p>Vence en una hora y sirve una sola vez. Si no lo pediste, ignora este correo: tu contraseña sigue igual.</p>
+```
+
+Prueba con una cuenta del equipo en las dos apps. Algunos correos de empresa abren los links para revisarlos y los dejan usados: en ese caso, cambia la contraseña a mano.
+
 ## Funciones del día a día
 
 - **Lista de espera:** el cliente se anota al reservar. En la agenda, "Lista de espera" abre WhatsApp con el mensaje listo.
@@ -60,11 +83,11 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 - Supabase pausa los proyectos gratis tras unos días sin uso. Con reservas diarias no pasa; si ocurre, se reactiva desde supabase.com con "Restore project".
 - Supabase gratis no incluye respaldos descargables automáticos: exporta los clientes a CSV cada cierto tiempo.
 - Los avisos por WhatsApp los envía una persona con un toque. El envío automático requiere la API de WhatsApp, que es pagada.
-- Recuperar contraseña por correo necesita configurar un servidor de correo en Supabase. Quien ya entró puede cambiarla en Ajustes, Mi cuenta. Si la olvidó, se cambia desde Authentication, Users.
+- El correo de prueba de Supabase solo escribe a miembros de tu organización y muy pocas veces por hora. Para el equipo hace falta un correo propio: ver "Recuperar la contraseña por correo".
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql` y `010_una_hora.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql` y `010_una_hora.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js` y `glow/js/config.js`. Configura también el correo como dice "Recuperar la contraseña por correo".
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 
