@@ -40,15 +40,20 @@ function start() {
   if (S.last <= to) S.last = addDays(to, 1); save();
 }
 const clash = (b, d, m, dur, skip) => S.appts.some(a => a.barber_id === b && a.id !== skip && /confirmed|done/.test(a.status) && abs(a.d, a.m) < abs(d, m + dur) && abs(a.d, a.m + a.dur) > abs(d, m));
+// Varios servicios se suman como si fueran uno, igual que ag__svcs en la base
+function svcs(id, extra) {
+  const ids = [id, ...(extra || [])], l = ids.map(i => S.services.find(s => s.id === i && s.active)), sum = k => l.reduce((n, s) => n + s[k], 0);
+  return l.every(Boolean) && new Set(ids).size === ids.length && ids.length <= 5 ? { id, ids, name: l.map(s => s.name).join(' + '), price: sum('price'), duration: sum('duration') } : null;
+}
 function put({ barber_id, s, c, d, m, status = 'confirmed', notes = '', source = 'web' }, quiet) {
   if (clash(barber_id, d, m, s.duration)) { if (quiet) return; fail('Se topa con otra hora de esa especialista.'); }
-  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, paid_amount: 0, deposit: source === 'web' && !quiet ? (S.biz.pay_local === false ? s.price : Math.min(s.price, S.biz.deposit || 0)) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
+  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service_ids: s.ids || [s.id], service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, paid_amount: 0, deposit: source === 'web' && !quiet ? (S.biz.pay_local === false ? s.price : Math.min(s.price, S.biz.deposit || 0)) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
 }
 const J = a => ({ ...a, barber: S.barbers.find(b => b.id === a.barber_id)?.name });
-function free(sid, bid, d, skip) {
-  const s = S.services.find(x => x.id === sid && x.active), z = S.biz; if (!s || !z.active || d > addDays(nowIn().d, z.max_days)) return [];
+function free(sid, bid, d, skip, extra = S.appts.find(a => a.id === skip)?.service_ids?.slice(1)) {
+  const s = svcs(sid, extra), z = S.biz; if (!s || !z.active || d > addDays(nowIn().d, z.max_days)) return [];
   const out = [];
-  S.barbers.filter(b => b.active && (!bid || b.id === bid) && (!b.service_ids || b.service_ids.includes(sid))).forEach(b => b.hours.filter(h => h.dow === dow(d)).forEach(h => {
+  S.barbers.filter(b => b.active && (!bid || b.id === bid) && (!b.service_ids || s.ids.every(i => b.service_ids.includes(i)))).forEach(b => b.hours.filter(h => h.dow === dow(d)).forEach(h => {
     for (let m = h.from; m + s.duration <= h.to; m += z.slot_step) {
       if (abs(d, m) < now() + z.min_notice || clash(b.id, d, m, s.duration, skip)) continue;
       if (S.blocks.some(k => (!k.barber_id || k.barber_id === b.id) && abs(k.d, k.m) < abs(d, m + s.duration) && abs(k.d, k.m + k.dur) > abs(d, m))) continue;
@@ -72,14 +77,14 @@ const mine = t => { const a = byTok(t) || fail('No encontramos esa reserva.'); i
 const upsert = (list, p, def) => { if (p.id) Object.assign(list.find(x => x.id === p.id), p); else list.push({ ...def, ...p, id: rid(), sort: list.length + 1 }); };
 const F = {
   ag_shop: ({ p_slug }) => p_slug !== S.biz.slug ? null : { ...S.biz, promo_days: S.biz.promo_on === false ? null : S.biz.promo_days || 21, mp: S.biz.mp_on, flow: S.biz.flow_on, pay_local: S.biz.pay_local !== false, services: S.services.filter(s => s.active), barbers: S.barbers.filter(b => b.active), hours: [0, 1, 2, 3, 4, 5, 6].map(w => { const h = S.barbers.filter(b => b.active).flatMap(b => b.hours.filter(h => h.dow === w)); return h.length && { dow: w, from: Math.min(...h.map(x => x.from)), to: Math.max(...h.map(x => x.to)) }; }).filter(Boolean) },
-  ag_days: ({ p_service, p_barber, p_from, p_n, p_token }) => Object.fromEntries(Array.from({ length: p_n }, (_, i) => addDays(p_from, i)).map(d => [d, new Set(free(p_service, p_barber, d, byTok(p_token)?.id).map(x => x.m)).size])),
-  ag_slots: ({ p_service, p_barber, p_d, p_token }) => [...new Set(free(p_service, p_barber, p_d, byTok(p_token)?.id).map(x => x.m))].sort((a, b) => a - b),
+  ag_days: ({ p_service, p_extra, p_barber, p_from, p_n, p_token }) => Object.fromEntries(Array.from({ length: p_n }, (_, i) => addDays(p_from, i)).map(d => [d, new Set(free(p_service, p_barber, d, byTok(p_token)?.id, p_extra).map(x => x.m)).size])),
+  ag_slots: ({ p_service, p_extra, p_barber, p_d, p_token }) => [...new Set(free(p_service, p_barber, p_d, byTok(p_token)?.id, p_extra).map(x => x.m))].sort((a, b) => a - b),
   ag_book: p => {
     if (!p.p_consent) fail('Falta aceptar el uso de tu nombre y teléfono para la reserva.');
-    const load = b => S.appts.filter(a => a.barber_id === b && a.d === p.p_d).length, f = free(p.p_service, p.p_barber, p.p_d).filter(x => x.m === p.p_m).sort((a, b) => load(a.b) - load(b.b))[0];
+    const load = b => S.appts.filter(a => a.barber_id === b && a.d === p.p_d).length, f = free(p.p_service, p.p_barber, p.p_d, null, p.p_extra).filter(x => x.m === p.p_m).sort((a, b) => load(a.b) - load(b.b))[0];
     if (!f) fail('Esa hora ya no está disponible. Elige otra.'); const [c, isNew] = customer(p.p_name, p.p_phone);
     if (S.appts.filter(a => a.customer_id === c.id && a.status === 'confirmed' && abs(a.d, a.m) > now()).length >= 3) fail('Ya tienes 3 horas agendadas con este teléfono. Cancela una para reservar otra.');
-    const a = put({ barber_id: f.b, s: S.services.find(s => s.id === p.p_service), c, d: p.p_d, m: p.p_m, notes: p.p_notes }); return { ...J(a), card: isNew || c.token === p.p_card ? c.token : null };
+    const a = put({ barber_id: f.b, s: svcs(p.p_service, p.p_extra), c, d: p.p_d, m: p.p_m, notes: p.p_notes }); return { ...J(a), card: isNew || c.token === p.p_card ? c.token : null };
   },
   ag_join: p => { if (!p.p_consent) fail('Falta aceptar el uso de tu nombre y teléfono.'); const [c, n] = customer(p.p_name, p.p_phone); if (!n) fail('Ese teléfono ya tiene tarjeta. Pide en el salón que te reenvíen tu link.'); return { card: c.token }; },
   ag_profile_create: p => { if (!p.p_consent) fail('Falta aceptar el uso de tus datos.'); const [c, n] = customer(`${p.p_first} ${p.p_last}`.replace(/\s+/g, ' ').trim(), p.p_phone); if (!n) return { exists: true }; Object.assign(c, { last_name: p.p_last.trim(), photo: p.p_photo }); return { card: c.token }; },
@@ -89,7 +94,7 @@ const F = {
   ag_my: ({ p_card }) => { const c = S.customers.find(x => x.token === p_card); return c ? { ...c, slug: S.biz.slug, appts: S.appts.filter(a => a.customer_id === c.id).map(J).sort((a, b) => abs(b.d, b.m) - abs(a.d, a.m)).slice(0, 30), events: S.events.filter(e => e.c === c.id).sort((a, b) => b.at - a.at).slice(0, 30) } : null; },
   ag_appt: ({ p_token }) => { const a = byTok(p_token); return a ? { ...J(a), slug: S.biz.slug, pay_info: a.deposit && !a.paid && a.status === 'confirmed' ? S.biz.pay_info || '' : '' } : null; },
   ag_confirm: ({ p_token }) => { const a = byTok(p_token); if (a?.status !== 'confirmed' || abs(a.d, a.m) < now()) fail('Esta reserva ya no se puede confirmar.'); a.sure = true; },
-  ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: S.services.find(s => s.id === p.p_service).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
+  ag_wait: p => { if (p.p_d < nowIn().d || p.p_d > addDays(nowIn().d, S.biz.max_days)) fail(`Elige un día dentro de los próximos ${S.biz.max_days} días.`); const ph = phone(p.p_phone); S.waits ??= []; if (!S.waits.some(w => w.d === p.p_d && w.phone === ph)) S.waits.push({ id: rid(), d: p.p_d, name: p.p_name.trim(), phone: ph, service: svcs(p.p_service, p.p_extra).name, barber: S.barbers.find(b => b.id === p.p_barber)?.name || null }); },
   ag_waits: () => (S.waits || []).filter(w => w.d >= nowIn().d).sort((a, b) => a.d < b.d ? -1 : 1), ag_wait_done: ({ p_id }) => { S.waits = S.waits.filter(w => w.id !== p_id); },
   ag_save_brand: p => { Object.assign(S.biz, { color: p.p_color, accent: p.p_accent, logo: p.p_logo }); }, ag_save_photo: ({ p_barber, p_photo }) => { S.barbers.find(b => b.id === p_barber).photo = p_photo; },
   ag_paid: ({ p_id, p_on }) => { const a = S.appts.find(a => a.id === p_id); if (a.provider) fail('Este pago se confirmó en línea y no se puede cambiar a mano.'); a.paid = p_on; a.paid_amount = p_on ? a.deposit : 0; },
@@ -111,7 +116,7 @@ const F = {
   ag_status: ({ p_id, p_status }) => {
     const a = S.appts.find(a => a.id === p_id), c = C(a.customer_id); if (/confirmed|done/.test(p_status) && clash(a.barber_id, a.d, a.m, a.dur, a.id)) fail('Esa hora ya la ocupa otra clienta.');
     const e = S.events.find(e => e.appt === p_id && e.kind === 'stamp' && live(e)); if (p_status !== 'done' && e) voidEv(e); a.status = p_status;
-    if (p_status === 'done' && !e && S.biz.stamps_on && S.services.find(s => s.id === a.service_id)?.gives_stamp) ev(c, 'stamp', 1, a.service, { appt: p_id }); return { stamps: c.stamps };
+    if (p_status === 'done' && !e && S.biz.stamps_on && S.services.some(s => (a.service_ids || [a.service_id]).includes(s.id) && s.gives_stamp)) ev(c, 'stamp', 1, a.service, { appt: p_id }); return { stamps: c.stamps };
   },
   ag_customers_list: () => S.customers.map(c => { const v = S.appts.filter(a => a.customer_id === c.id), ok = v.filter(a => a.status === 'done'); return { ...c, photo: !!c.photo, visits: ok.length, spent: ok.reduce((n, a) => n + a.price, 0), last: ok.map(a => a.d).sort().at(-1) || null, noshow: v.filter(a => a.status === 'no_show').length }; }).sort((a, b) => a.name.localeCompare(b.name)),
   ag_customer_save: p => { const ph = phone(p.p_phone); if (S.customers.some(c => c.phone === ph && c.id !== p.p_id)) fail('Ya hay una clienta con ese teléfono.'); if (p.p_id) Object.assign(C(p.p_id), { name: p.p_name.trim(), phone: ph, notes: p.p_notes }); else customer(p.p_name, ph)[0].notes = p.p_notes || ''; },

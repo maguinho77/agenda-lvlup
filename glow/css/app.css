@@ -57,7 +57,7 @@ dialog :is(input:not([type=checkbox],[type=radio]),select,textarea){background:v
 .cli{padding-top:26px;padding-bottom:60px}
 .book{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
 .step{margin-bottom:32px}.step h2{margin-bottom:12px}
-.svcs{display:grid;gap:8px}
+.svcs{display:grid;gap:8px}.svc.no{opacity:.5}
 .svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;padding:13px 16px;background:var(--pane);border:2px solid transparent;border-radius:12px}
 .svc b{font-size:17px}.svc span.big{color:var(--ink);font-size:26px;font-weight:800;align-self:center;grid-row:span 2;grid-column:2}.svc span{color:var(--mut);font-size:14px}
 .svc[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}

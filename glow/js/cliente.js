@@ -82,15 +82,28 @@ const V = h => $('#v').innerHTML = h;
 async function reservar() {
   if (!shop.active) return V(`<div class="empty"><h2>Reservas en pausa</h2><p>Por ahora este salón no recibe reservas en línea.</p></div>`);
   if (!shop.services.length || !shop.barbers.length) return V(`<div class="empty"><h2>Todavía no hay horas</h2><p>El salón está terminando de configurar su agenda.</p></div>`);
-  if (B?.slug !== shop.slug) { B = { slug: shop.slug, s: null, b: null, d: null, m: null, days: {}, from: nowIn(shop.tz).d, n: 0, hrs: null, notes: '', ok: false }; }
-  draw(); if (B.s) await loadDays(true);
+  if (B?.slug !== shop.slug) { B = { slug: shop.slug, s: [], b: null, d: null, m: null, days: {}, from: nowIn(shop.tz).d, n: 0, hrs: null, notes: '', ok: false }; }
+  if (pre) { B.s = pre; pre = null; }
+  draw(); if (B.s.length) await loadDays(true);
 }
-const svc = () => shop.services.find(s => s.id === B.s);
+// B.s: los servicios elegidos, en el orden en que se tocaron. Una sola especialista los hace seguidos
+let pre = null; const MAX = 5;
+const does = (b, ids) => !b.service_ids || ids.every(i => b.service_ids.includes(i)), can = ids => shop.barbers.some(b => does(b, ids));
+// Suma los servicios elegidos como si fueran uno; null si no hay ninguno
+function svc() {
+  const l = B.s.map(i => shop.services.find(s => s.id === i)).filter(Boolean), sum = k => l.reduce((n, s) => n + s[k], 0);
+  return l.length ? { names: l.map(s => s.name), name: l.map(s => s.name).join(' + '), price: sum('price'), duration: sum('duration'), gives_stamp: l.some(s => s.gives_stamp) } : null;
+}
+const pide = () => ({ p_service: B.s[0], ...(B.s.length > 1 ? { p_extra: B.s.slice(1) } : {}) });
+async function setSvc(ids) {
+  B.s = ids; if (B.b && !shop.barbers.some(x => x.id === B.b && does(x, ids))) B.b = null;
+  B.n = 0; B.days = {}; B.d = B.m = B.hrs = null; draw(); await loadDays();
+}
 function draw() {
   const cats = [...new Set(shop.services.map(tipo))];
-  const s = svc(), bs = s ? shop.barbers.filter(b => !b.service_ids || b.service_ids.includes(s.id)) : [];
+  const s = svc(), bs = s ? shop.barbers.filter(b => does(b, B.s)) : [];
   V(`<div class="book"><div>
-  <section class="step"><h2>¿Qué te haces?</h2>${cats.length > 1 ? `<div class="chips cats">${["", ...cats].map(k => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${k === (B.k || "")}">${k || "Todos"}</button>`).join("")}</div>` : ""}<div class="svcs">${shop.services.filter(x => !B.k || tipo(x) === B.k).map(x => `<button class="svc" data-act="svc" data-id="${x.id}" aria-pressed="${x.id === B.s}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
+  <section class="step"><h2>¿Qué te haces?</h2>${shop.services.length > 1 ? '<p class="mut">Puedes elegir más de un servicio para la misma hora.</p>' : ''}${cats.length > 1 ? `<div class="chips cats">${["", ...cats].map(k => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${k === (B.k || "")}">${k || "Todos"}</button>`).join("")}</div>` : ""}<div class="svcs">${shop.services.filter(x => !B.k || tipo(x) === B.k).map(x => `<button class="svc${B.s.includes(x.id) || can([...B.s, x.id]) ? '' : ' no'}" data-act="svc" data-id="${x.id}" aria-pressed="${B.s.includes(x.id)}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
   ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip${b.photo ? ' ph' : ''}" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${pic(b.photo, 'face')}<span>${esc(b.name)}<small>${esc(b.bio) || 'Especialista'}</small></span></button>`).join('')}</div></section>
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
   <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}><h2>Tus datos</h2><form data-act="book" id="fb"><div class="who">${avatar(U)}<span><b>${esc(U.name)}</b><small>${esc(fphone(U.phone))}</small></span><a href="#perfil">${U.guest ? 'Ver' : 'Editar'}</a></div>
@@ -103,9 +116,10 @@ function draw() {
 function drawTk() {
   const s = svc(), b = shop.barbers.find(b => b.id === B.b), has = B.m != null, tk = $('#tk'); if (!tk) return;
   tk.innerHTML = `<div class="pole"></div><div class="tk"><h2>Tu hora</h2><div class="big t${has ? '' : ' no'}">${has ? hm(B.m) : '00:00'}</div><div class="on">${B.d && s ? cap(fday(B.d)) : 'Elige un servicio para ver las horas'}</div>
-   <dl><div><dt>Servicio</dt><dd>${s ? esc(s.name) : 'Sin elegir'}</dd></div><div><dt>Especialista</dt><dd>${b ? esc(b.name) : 'Me da lo mismo'}</dd></div><div><dt>Dura</dt><dd>${s ? durTxt(s.duration) : '-'}</dd></div><div><dt>${shop.deposit || !shop.pay_local || online().length ? 'Total' : 'Pagas en el local'}</dt><dd>${s ? money(s.price) : '-'}</dd></div>${s && !shop.pay_local ? '<div><dt>Se paga</dt><dd>En línea, al reservar</dd></div>' : s && shop.deposit ? `<div><dt>Abono para confirmar</dt><dd>${money(Math.min(shop.deposit, s.price))}</dd></div>` : ''}</dl>
+   <dl><div><dt>${s?.names.length > 1 ? 'Servicios' : 'Servicio'}</dt><dd>${s ? s.names.map(esc).join('<br>') : 'Sin elegir'}</dd></div><div><dt>Especialista</dt><dd>${b ? esc(b.name) : 'Me da lo mismo'}</dd></div><div><dt>Dura</dt><dd>${s ? durTxt(s.duration) : '-'}</dd></div><div><dt>${shop.deposit || !shop.pay_local || online().length ? 'Total' : 'Pagas en el local'}</dt><dd>${s ? money(s.price) : '-'}</dd></div>${s && !shop.pay_local ? '<div><dt>Se paga</dt><dd>En línea, al reservar</dd></div>' : s && shop.deposit ? `<div><dt>Abono para confirmar</dt><dd>${money(Math.min(shop.deposit, s.price))}</dd></div>` : ''}</dl>
    ${shop.stamps_on && s?.gives_stamp ? `<p><small>Esta visita suma un sello a tu tarjeta.</small></p>` : ''}<button class="btn wide" data-act="next" ${s ? '' : 'disabled'}>${has ? 'Reservar hora' : 'Elige una hora'}</button></div>`;
-  $('#bar').innerHTML = s ? `<div><div class="big">${has ? hm(B.m) + ', ' + fday(B.d, { weekday: 'short', day: 'numeric' }) : esc(s.name)}</div><small>${has ? esc(s.name) + ', ' : ''}${money(s.price)}, ${durTxt(s.duration)}</small></div><button class="btn" data-act="next">${has ? 'Reservar hora' : 'Elegir hora'}</button>` : `<small>Elige un servicio para ver las horas.</small>`;
+  const corto = s && (s.names.length > 1 ? plural(s.names.length, 'servicio', 'servicios') : esc(s.name));
+  $('#bar').innerHTML = s ? `<div><div class="big">${has ? hm(B.m) + ', ' + fday(B.d, { weekday: 'short', day: 'numeric' }) : corto}</div><small>${has ? corto + ', ' : ''}${money(s.price)}, ${durTxt(s.duration)}</small></div><button class="btn" data-act="next">${has ? 'Reservar hora' : 'Elegir hora'}</button>` : `<small>Elige un servicio para ver las horas.</small>`;
 }
 function dayStrip(days, sel, more) {
   const t = nowIn(shop.tz).d;
@@ -121,14 +135,15 @@ const drawHrs = () => { const e = $('#hrs'); if (e) e.innerHTML = !B.n ? '' : !B
 let tick = 0;
 async function loadDays(keep) {
   const my = ++tick; if (!keep) { B.days = {}; B.n = 0; B.d = B.m = null; B.hrs = null; drawDays(); drawHrs(); }
+  if (!B.s.length) return;
   const want = keep && B.n ? B.n : 14; const got = {};
-  for (let i = 0; i < want; i += 14) Object.assign(got, await api('ag_days', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_from: addDays(B.from, i), p_n: 14 }));
+  for (let i = 0; i < want; i += 14) Object.assign(got, await api('ag_days', { p_slug: shop.slug, ...pide(), p_barber: B.b, p_from: addDays(B.from, i), p_n: 14 }));
   if (my !== tick) return; B.days = Object.fromEntries(Object.entries(got).sort()); B.n = want;
   if (!B.days[B.d]) { B.d = Object.keys(B.days).find(d => B.days[d]) || null; B.m = null; B.hrs = null; }
   drawDays(); if (B.d) await loadHrs(); else { drawHrs(); drawTk(); }
 }
 async function loadHrs() {
-  const my = ++tick; drawHrs(); const l = await api('ag_slots', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: B.d }); if (my !== tick) return;
+  const my = ++tick; drawHrs(); const l = await api('ag_slots', { p_slug: shop.slug, ...pide(), p_barber: B.b, p_d: B.d }); if (my !== tick) return;
   B.hrs = l; if (!l.includes(B.m)) { B.m = null; const s4 = $('#s4'); if (s4) s4.hidden = true; } drawHrs(); drawTk();
 }
 const go = id => $(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -189,7 +204,7 @@ async function horas() {
   const n = nowIn(shop.tz), k = a => a.d + hm(a.m), fut = a => a.status === 'confirmed' && k(a) >= n.d + hm(n.m);
   const next = all.filter(fut).sort((a, b) => k(a) < k(b) ? -1 : 1), old = all.filter(a => !fut(a)).sort((a, b) => k(a) < k(b) ? 1 : -1);
   const st = { done: 'Atendida', no_show: 'No asististe', cancelled: 'Cancelada', confirmed: 'Pasada' };
-  const it = (a, off) => `<button class="hora${off ? ' off' : ''}" data-act="${off ? 'again' : 'man'}" data-t="${a.token}" data-s="${a.service_id}"><span class="big">${hm(a.m)}</span><span><b>${relDay(a.d, n.d)}</b><span>${esc(a.service)} con ${esc(a.barber)}${off ? ', ' + st[a.status].toLowerCase() : ''}</span></span>${off ? '' : ico.r}</button>`;
+  const it = (a, off) => `<button class="hora${off ? ' off' : ''}" data-act="${off ? 'again' : 'man'}" data-t="${a.token}" data-s="${a.service_ids || a.service_id}"><span class="big">${hm(a.m)}</span><span><b>${relDay(a.d, n.d)}</b><span>${esc(a.service)} con ${esc(a.barber)}${off ? ', ' + st[a.status].toLowerCase() : ''}</span></span>${off ? '' : ico.r}</button>`;
   V(`<div class="two"><section><h2 style="margin-bottom:12px">Próximas</h2>${next.map(a => it(a)).join('') || `<div class="empty"><p>No tienes horas agendadas.</p><a class="btn" href="#reservar">Reservar una hora</a></div>`}</section>
    <section><h2 style="margin-bottom:12px">Anteriores</h2>${old.map(a => it(a, 1)).join('') || '<p class="mut">Aquí verás tus visitas. Toca una para repetir el servicio.</p>'}</section></div>`);
 }
@@ -228,18 +243,26 @@ const acts = {
   bigqr: bigQr, ...payActs, ...notiActs, ics: () => ics(last),
   hrs: () => modal('Horario', `<ul class="list">${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = shop.hours.find(x => x.dow === w); return `<li><span>${DAYS[w]}</span><span class="r">${h ? hm(h.from) + ' a ' + hm(h.to) : 'Cerrado'}</span></li>`; }).join('')}</ul>`),
   cat: b => { B.k = b.dataset.k; draw(); $(`[data-act=cat][data-k="${B.k}"]`)?.focus({ preventScroll: true }); },
-  svc: b => run(null, async () => { const first = !B.s; B.s = b.dataset.id; if (B.b && !shop.barbers.find(x => x.id === B.b && (!x.service_ids || x.service_ids.includes(B.s)))) B.b = null; B.n = 0; B.days = {}; B.d = B.m = null; draw(); if (first && innerWidth < 900) go('#s2'); await loadDays(); }),
+  svc: b => run(null, async () => {
+    const id = b.dataset.id, on = B.s.includes(id), ids = on ? B.s.filter(x => x !== id) : [...B.s, id];
+    if (ids.length > MAX) return toast(`Puedes elegir hasta ${MAX} servicios por hora.`, true);
+    if (!on && ids.length > 1 && !can(ids)) {
+      const x = shop.services.find(s => s.id === id);
+      return modal('No se pueden juntar', `<p>Ninguna especialista hace ${esc(x.name)} junto con lo que ya elegiste. Puedes reservar una hora para cada cosa.</p><button class="btn wide" data-act="sw">Cambiar a ${esc(x.name)}</button><button class="btn txt wide" data-act="no">Seguir con lo que elegí</button>`, { no: closeModal, sw: () => { closeModal(); run(null, () => setSvc([id])); } });
+    }
+    const p = setSvc(ids); $(`.svc[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); await p;
+  }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
   day: b => run(null, async () => { B.d = b.dataset.d; B.m = null; B.hrs = null; drawDays(); drawTk(); await loadHrs(); }),
-  moreDays: b => run(b, async () => { Object.assign(B.days, await api('ag_days', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_from: addDays(B.from, B.n), p_n: 14 })); B.days = Object.fromEntries(Object.entries(B.days).sort()); B.n += 14; drawDays(); if (!B.d) { B.d = Object.keys(B.days).find(d => B.days[d]) || null; drawDays(); if (B.d) await loadHrs(); } }),
+  moreDays: b => run(b, async () => { Object.assign(B.days, await api('ag_days', { p_slug: shop.slug, ...pide(), p_barber: B.b, p_from: addDays(B.from, B.n), p_n: 14 })); B.days = Object.fromEntries(Object.entries(B.days).sort()); B.n += 14; drawDays(); if (!B.d) { B.d = Object.keys(B.days).find(d => B.days[d]) || null; drawDays(); if (B.d) await loadHrs(); } }),
   hr: b => { const first = B.m == null; B.m = +b.dataset.m; drawHrs(); drawTk(); $('#s4').hidden = false; if (first) go('#s4'); },
   me: i => { B.notes = i.value; },
   ok: i => { B.ok = i.checked; },
-  wait: () => { const t = nowIn(shop.tz).d; modal('Lista de espera', `<p>Si se libera una hora de ${esc(svc().name.toLowerCase())}, el salón te escribe por WhatsApp.</p><form data-act="sv"><label for="wd">¿Qué día?</label><input id="wd" name="d" type="date" required min="${t}" max="${addDays(t, shop.max_days)}" value="${B.d || t}"><p class="note" style="margin-top:12px">Te avisarán a ${esc(U.name)}, ${esc(fphone(U.phone))}.</p><label class="chk"><input type="checkbox" required><span>Acepto que ${esc(shop.name)} use mi nombre y teléfono para avisarme.</span></label><button class="btn wide" type="submit">Entrar a la lista</button></form>`, { sv: (b, v) => run(b, async () => { await api('ag_wait', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: v.d, p_name: U.name, p_phone: U.phone, p_consent: true }); closeModal(); toast('Listo, estás en la lista de espera.'); }) }); },
-  next: () => { if (B.m == null) return go('#s3'); const f = $('#fb'); if (!f.checkValidity()) { go('#s4'); return setTimeout(() => f.reportValidity(), 350); } f.requestSubmit(); },
+  wait: () => { const t = nowIn(shop.tz).d; modal('Lista de espera', `<p>Si se libera una hora de ${esc(svc().name.toLowerCase())}, el salón te escribe por WhatsApp.</p><form data-act="sv"><label for="wd">¿Qué día?</label><input id="wd" name="d" type="date" required min="${t}" max="${addDays(t, shop.max_days)}" value="${B.d || t}"><p class="note" style="margin-top:12px">Te avisarán a ${esc(U.name)}, ${esc(fphone(U.phone))}.</p><label class="chk"><input type="checkbox" required><span>Acepto que ${esc(shop.name)} use mi nombre y teléfono para avisarme.</span></label><button class="btn wide" type="submit">Entrar a la lista</button></form>`, { sv: (b, v) => run(b, async () => { await api('ag_wait', { p_slug: shop.slug, ...pide(), p_barber: B.b, p_d: v.d, p_name: U.name, p_phone: U.phone, p_consent: true }); closeModal(); toast('Listo, estás en la lista de espera.'); }) }); },
+  next: () => { if (B.m == null) return go(innerWidth < 900 && !B.b ? '#s2' : '#s3'); const f = $('#fb'); if (!f.checkValidity()) { go('#s4'); return setTimeout(() => f.reportValidity(), 350); } f.requestSubmit(); },
   book: (btn, v) => run(btn, async () => {
     try {
-      const a = await api('ag_book', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: B.d, p_m: B.m, p_name: U.name, p_phone: U.phone, p_notes: v.notes, p_consent: true, p_card: getCard() });
+      const a = await api('ag_book', { p_slug: shop.slug, ...pide(), p_barber: B.b, p_d: B.d, p_m: B.m, p_name: U.name, p_phone: U.phone, p_notes: v.notes, p_consent: true, p_card: getCard() });
       if (a.card) store.set(cardKey(), a.card); store.set(apKey(), [...store.get(apKey(), []), a.token].slice(-30)); B = null; payNow = v.pay === 'now'; full = payNow; await booked(a);
     } catch (e) { if (/Elige otra/.test(e.message)) { B.m = null; await loadDays(true); $('#s4').hidden = true; go('#s3'); } throw e; }
   }),
@@ -251,7 +274,12 @@ const acts = {
   }),
   psave: (btn, v) => run(btn, async () => { await api('ag_profile_save', { p_card: getCard(), p_first: v.first, p_last: v.last, p_phone: v.phone, p_photo: ph, p_consent: true }); U = null; await cliente(root, 'perfil', shop); toast('Perfil guardado.'); }),
   man: b => run(b, () => manage(b.dataset.t)),
-  again: b => { if (B) B.k = ''; if (!shop.services.some(s => s.id === b.dataset.s)) return toast('Ese servicio ya no está disponible.', true); B = null; location.hash = 'reservar'; setTimeout(() => $(`.svc[data-id="${CSS.escape(b.dataset.s)}"]`)?.click(), 80); },
+  again: b => {
+    const all = b.dataset.s.split(','), ok = all.filter(i => shop.services.some(s => s.id === i));
+    if (!ok.length) return toast('Ese servicio ya no está disponible.', true);
+    pre = can(ok) ? ok : ok.slice(0, 1); if (pre.length < all.length) toast('No todos esos servicios se pueden reservar juntos ahora. Revisa lo que quedó elegido.', true);
+    B = null; location.hash = 'reservar';
+  },
   forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envíal salón.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
   inst: async () => { if (installEvt) { installEvt.prompt(); installEvt = null; return; } const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); modal('Guardar en la pantalla de inicio', ios ? '<p>En Safari, toca el botón Compartir y elige “Agregar a inicio”. La tarjeta quedará como una app más.</p>' : '<p>Abre el menú del navegador y elige “Agregar a la pantalla principal” o “Instalar app”.</p>'); }
 };

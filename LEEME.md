@@ -22,6 +22,8 @@ Crea los salones y sus códigos desde el panel de Level Glow: así parten con se
 
 **Dirección propia (opcional, gratis):** en Cloudflare, Workers, importa este repositorio, nombre `level-glow`, carpeta raíz `glow`. Queda en https://level-glow.lvlcutz.workers.dev/ con los pagos ya autorizados. Hazlo antes de entregar links a los salones.
 
+**Varios servicios en una reserva:** la clienta puede elegir hasta 5. Los hace seguidos una misma especialista, el precio y la duración se suman, y la visita suma un solo sello. Necesita `supabase/014_varios_servicios.sql`: aplícala antes de publicar.
+
 ## Vender a otra barbería
 
 Panel, "Barberías de la plataforma", "Código para un cliente". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla. Con "Crear barbería" la creas tú y luego la traspasas.
@@ -64,7 +66,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql` y `010_una_hora.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql`, `010_una_hora.sql`, `011_belleza.sql` y las que sigan en número (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
 
 `supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
 
