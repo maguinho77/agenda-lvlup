@@ -51,6 +51,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 - **Clientes fijos:** en "Nueva hora", usa "Repetir" para agendar cada 1 a 4 semanas.
 - **Avisos:** con el panel abierto suena un aviso por cada reserva en línea. "Activar avisos" muestra además la notificación del navegador.
 - **Abono:** en Ajustes, "Abono y reseñas", define el monto y cómo pagarlo. Se marca como recibido a mano en la agenda.
+- **Plazo del abono:** si no se paga, la hora se libera sola. Son 60 minutos con pago en línea y 24 horas si hay datos de transferencia. Si la hora es pronto, vence 1 hora antes de ella, con al menos 30 minutos para pagar. Se cambia por negocio en `ag_businesses`, columnas `hold_online` y `hold_transfer`, en minutos. Si el pago llega tarde, la hora se recupera si sigue libre; si no, se avisa para ofrecer otra o devolver.
 - **Reseñas:** con el link de Google cargado, las horas atendidas muestran "Pedir reseña".
 - **Página de venta:** `barberias.html`. Quienes llenan el formulario aparecen en "Barberías de la plataforma", Interesados.
 - **Comisiones:** define el porcentaje en Equipo y horarios; el total aparece en Resumen. Solo lo ve el dueño.
@@ -64,9 +65,9 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 
 ## Instalar en otro proyecto de Supabase
 
-Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql` y `010_una_hora.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
+Ejecuta en orden `supabase/001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql`, `010_una_hora.sql`, `011_belleza.sql` y `013_plazo_abono.sql` (carpeta `supabase`) en SQL Editor, publica `supabase/functions/ag-signup`, `ag-pay` y `ag-push` con la verificación JWT desactivada (cada una hace sus propias revisiones) y cambia `url` y `key` en `js/config.js`.
 
-`supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real.
+`supabase/pruebas.sql` son las pruebas de seguridad y reservas: ejecútalas solo en una base local vacía, nunca en la real. `supabase/pruebas_plazo.sql` prueba el plazo del abono, en otra base local vacía.
 
 ## Ver la demostración
 
