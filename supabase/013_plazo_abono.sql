@@ -1,5 +1,5 @@
 -- Una hora con abono pendiente se libera si no se paga dentro del plazo.
--- SUPUESTO, por confirmar: 60 minutos si solo se paga en línea; 24 horas si el negocio acepta transferencia, porque esa la marca una persona.
+-- Plazo acordado: 60 minutos si solo se paga en línea; 24 horas si el negocio acepta transferencia, porque esa la marca una persona.
 -- Las reservas anteriores a esta migración quedan sin plazo (pay_by nulo) y nunca se liberan solas.
 alter table public.ag_businesses
   add column hold_online int not null default 60 check (hold_online between 15 and 10080),        -- minutos
