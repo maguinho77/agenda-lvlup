@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reserva tu hora</title>
+<meta name="description" content="Reserva tu hora en el salón y junta sellos en cada visita.">
+<meta property="og:title" content="Reserva tu hora"><meta property="og:description" content="Elige servicio, especialista y horario. Junta sellos en cada visita.">
+<meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/glow/img/portada.png"><meta property="og:type" content="website">
+<meta name="theme-color" content="#ff94bb">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi salón">
+<link rel="apple-touch-icon" href="img/icon-180.png"><link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"><p class="load">Abriendo la agenda…</p></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>/* Si justo se está publicando una versión nueva y falta un archivo, recarga sola una vez */
+function otra(){try{if(Date.now()-(+sessionStorage.otra||0)<60000)return;sessionStorage.otra=Date.now()}catch(e){return}setTimeout(function(){location.reload()},2000)}
+addEventListener('error',function(e){if(/export|module/i.test(e.message||''))otra()})</script>
+<script type="module" src="js/main.js" onerror="otra()"></script>
+</body>
+</html>

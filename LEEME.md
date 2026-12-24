@@ -10,6 +10,18 @@ App de reservas para barberías con tarjeta de sellos. HTML, CSS y JavaScript si
 - **Datos:** Supabase, proyecto LvL Up. Ya tiene instaladas `001_agenda.sql`, `002_mejoras.sql`, `003_marca.sql`, `004_vender.sql`, `005_traspaso.sql`, `006_pagos.sql`, `007_icono.sql`, `008_perfil.sql`, `009_avisos.sql`, `010_una_hora.sql` y las funciones `ag-signup`, `ag-pay` y `ag-push`.
 - El sitio antiguo en GitHub Pages solo redirige al nuevo. No lo uses para operar: GitHub Pages no admite negocios en línea.
 
+## Level Glow, la versión para salones de belleza
+
+Está en la carpeta `glow/` y usa la misma base de datos (`supabase/011_belleza.sql`). Tu mismo correo y contraseña sirven en las dos.
+
+- **Página de venta:** https://agenda-lvlup.lvlcutz.workers.dev/glow/salones
+- **Panel:** https://agenda-lvlup.lvlcutz.workers.dev/glow/#panel
+- **Clientas de un salón:** https://agenda-lvlup.lvlcutz.workers.dev/glow/?b=LINK
+
+Crea los salones y sus códigos desde el panel de Level Glow: así parten con servicios y colores de belleza. Su código es una copia: un arreglo en `js/` no llega solo a `glow/js/`.
+
+**Dirección propia (opcional, gratis):** en Cloudflare, Workers, importa este repositorio, nombre `level-glow`, carpeta raíz `glow`. Queda en https://level-glow.lvlcutz.workers.dev/ con los pagos ya autorizados. Hazlo antes de entregar links a los salones.
+
 ## Vender a otra barbería
 
 Panel, "Barberías de la plataforma", "Código para un cliente". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla. Con "Crear barbería" la creas tú y luego la traspasas.

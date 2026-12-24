@@ -1,0 +1,9 @@
+{
+  // Publicación aparte en Cloudflare (opcional): Workers, Importar repositorio, carpeta raíz "glow"
+  "name": "level-glow",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./" },
+  "vars": { "GLOW": "1", "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" }
+}
