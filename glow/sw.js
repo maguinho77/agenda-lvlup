@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin señal. Los datos siempre vienen del servidor.
-const V = 'glow-6', RAIZ = new URL(self.registration.scope);
+const V = 'glow-7', RAIZ = new URL(self.registration.scope);
 // La base escribe los avisos pensando en barberías y en la raíz del sitio: aquí se llevan a esta app
 const aqui = u => new URL(String(u || '#panel-agenda').replace(/^\//, ''), RAIZ), DICE = { '¿Te toca corte?': '¿Te toca una visita?', 'Nuevo cliente': 'Nueva clienta' };
 self.addEventListener('install', () => self.skipWaiting());

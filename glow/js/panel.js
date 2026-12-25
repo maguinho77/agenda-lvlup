@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, pic, shrink, appIcon } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, CERAMICA, pic, shrink, appIcon } from './util.js';
 import { api, auth, pay } from './api.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
 import { resetDemo } from './demo.js';
@@ -256,7 +256,7 @@ const local = () => `<form class="pane" data-act="sb" style="max-width:720px"><l
 const reglas = () => `<form class="pane" data-act="sb" style="max-width:720px"><div class="row"><div><label for="a6">Ofrecer horas cada</label>${sel('a6', 'slot_step', P.slot_step, [[15, '15 min'], [20, '20 min'], [30, '30 min'], [60, '1 hora']])}</div><div><label for="a7">Reservar con</label>${sel('a7', 'min_notice', P.min_notice, [[0, 'Sin anticipación'], [30, '30 min antes'], [60, '1 hora antes'], [120, '2 horas antes'], [720, '12 horas antes'], [1440, '1 día antes']])}</div></div><div class="row"><div><label for="a8">Agenda abierta por</label>${sel('a8', 'max_days', P.max_days, [[7, '1 semana'], [14, '2 semanas'], [30, '30 días'], [60, '60 días']])}</div><div><label for="a9">Cancelar hasta</label>${sel('a9', 'cancel_hours', P.cancel_hours, [[0, 'El mismo momento'], [2, '2 horas antes'], [6, '6 horas antes'], [12, '12 horas antes'], [24, '1 día antes']])}</div></div><button class="btn" style="margin-top:18px" type="submit">Guardar</button></form>`;
 // Marca: los colores se ven al instante en la tarjeta de al lado y se guardan con el botón
 const ROSA = ['#f9cfdc', '#a63a6d'];
-let br; const PAL = [['Rosa pastel', ...ROSA], ['Pétalo vivo', '#ff94bb', '#c90f63'], ['Lavanda y ciruela', '#e3d8f0', '#6a3a7c'], ['Durazno y terracota', '#fbdccb', '#a8432f'], ['Menta y bosque', '#d3e8de', '#24604c'], ['Cielo y azul', '#d6e4f2', '#2c5282'], ['Vino y rosa', '#5b1a36', '#f3b9c8']];
+let br; const PAL = [['Rosa pastel', ...ROSA], ['Pétalo vivo', '#ff94bb', '#c90f63'], ['Lavanda y ciruela', '#e3d8f0', '#6a3a7c'], ['Durazno y terracota', '#fbdccb', '#a8432f'], ['Menta y bosque', '#d3e8de', '#24604c'], ['Cielo y azul', '#d6e4f2', '#2c5282'], ['Vino y rosa', '#5b1a36', '#f3b9c8'], ['Cerámica rosada', ...CERAMICA]];
 const marcaDe = () => ({ color: P.color || '#f9cfdc', accent: P.accent || '#a63a6d', logo: P.logo || '' });
 function marca() {
   br ??= marcaDe();

@@ -1,4 +1,4 @@
-import { CFG, DEMO, EMBED, $, store, esc, bind, toast } from './util.js';
+import { CFG, DEMO, NAIL, EMBED, $, store, esc, bind, toast } from './util.js';
 import { api, auth } from './api.js';
 import { cliente } from './cliente.js';
 import './vivo.js';
@@ -10,7 +10,7 @@ function mudado(b) {
   for (const k of ['card-', 'appts-', 'guest-', 'push-']) { const v = store.get(k + b); if (v && !store.get(k + n)) store.set(k + n, v); store.set(k + b, null); }
   store.set('slug', n); if (qs.get('b')) { const u = new URL(location.href); u.searchParams.set('b', n); history.replaceState(null, '', u); } return n;
 }
-export const slug = DEMO ? 'casa-petalo' : mudado(qs.get('b') || CFG.slug || store.get('slug') || '');
+export const slug = DEMO ? (NAIL ? 'nailspot' : 'casa-petalo') : mudado(qs.get('b') || CFG.slug || store.get('slug') || '');
 let shop, seq = 0;
 // Nombre y dirección con que se guarda en la pantalla de inicio: los del salón, o los generales en el panel
 function homeApp(s) {
