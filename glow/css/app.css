@@ -245,3 +245,11 @@ dialog{border-radius:30px}dialog>header{padding:20px 22px 10px}.mbody{padding:4p
 @media(max-width:360px){.fan i:nth-child(5){display:none}.shop:has(.fan) h1{padding-right:128px}}
 .bar:not(:has(.btn)){display:none}.who b{font-weight:500}.who a{font-weight:400}.seal{top:26px}@media(max-width:760px){.bar .big{font-size:20px;line-height:1.15}.bar small{margin-top:2px}}
 b,.btn,.tb button,.tag,.tabs a,.side nav a[aria-current]{font-weight:500}.sum b{font-weight:500}
+/* ── alegría al crear la página: ver js/alegria.js ── */
+.brinca:not([aria-busy],:active){animation:brinca 2.2s ease-in-out .5s 3}@keyframes brinca{0%,60%,100%{transform:none}68%{transform:scale(1.07,.88)}80%{transform:translateY(-9px) scale(.96,1.07)}91%{transform:scale(1.05,.94)}}
+.gnext .up{min-width:104px;font-size:20px;font-weight:800;letter-spacing:.03em}
+.papelitos{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:97}.papelitos i,.papelitos b{position:absolute}.papelitos i{border-radius:80% 0 80% 20%}.papelitos b{font-size:22px;font-weight:800;color:var(--brass);-webkit-text-stroke:5px var(--card);paint-order:stroke fill}
+.guia.sola i{animation:avanza .8s cubic-bezier(.2,.9,.25,1) .15s backwards}@keyframes avanza{from{background-size:calc(var(--d,var(--p))*100%) 100%,auto}}
+.pasos .nuevo .n{animation:logro .6s cubic-bezier(.3,1.7,.5,1) .3s backwards}@keyframes logro{from{transform:scale(0) rotate(-90deg)}}
+/* iPhone: la fecha respeta el ancho y el alto de los demás campos */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left}
