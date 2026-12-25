@@ -1,7 +1,9 @@
--- Una hora con abono pendiente se libera si no se paga dentro del plazo.
+-- Opcional y apagado al inicio (hold_on): una hora que exige pago o abono se libera si no se paga dentro del plazo.
+-- Quien elige pagar en el local nunca tiene plazo, porque su reserva no exige pago.
 -- Plazo acordado: 60 minutos si solo se paga en línea; 24 horas si el negocio acepta transferencia, porque esa la marca una persona.
 -- Las reservas anteriores a esta migración quedan sin plazo (pay_by nulo) y nunca se liberan solas.
 alter table public.ag_businesses
+  add column hold_on boolean not null default false,
   add column hold_online int not null default 60 check (hold_online between 15 and 10080),        -- minutos
   add column hold_transfer int not null default 1440 check (hold_transfer between 15 and 10080);  -- minutos
 alter table public.ag_appointments add column pay_by timestamptz, add column released_at timestamptz;
@@ -13,7 +15,7 @@ create function public.ag__set_pay_by() returns trigger language plpgsql securit
 begin
   if new.source='web' and new.deposit > 0 and new.paid_at is null then
     select greatest(now()+interval '30 minutes', least(now()+make_interval(mins=>case when b.pay_info<>'' then b.hold_transfer else b.hold_online end), new.starts_at-interval '1 hour'))
-      into new.pay_by from public.ag_businesses b where b.id=new.business_id;
+      into new.pay_by from public.ag_businesses b where b.id=new.business_id and b.hold_on;
   end if; return new; end $$;
 create trigger ag_set_pay_by before insert on public.ag_appointments for each row execute function public.ag__set_pay_by();
 
@@ -85,5 +87,13 @@ declare z text; begin perform public.ag__need(p_biz); select tz into z from publ
    'blocks',coalesce((select jsonb_agg(jsonb_build_object('id',k.id,'barber_id',k.barber_id,'reason',k.reason,'d',((k.starts_at at time zone z)::date)::text,'m',public.ag__min(z,k.starts_at),'dur',(extract(epoch from k.ends_at-k.starts_at)/60)::int) order by k.starts_at)
      from public.ag_blocks k where k.business_id=p_biz and k.starts_at < public.ag__ts(z,p_to+1,0) and k.ends_at > public.ag__ts(z,p_from,0)),'[]'));
 end $$;
+
+-- El dueño lo enciende o lo apaga. Al apagarlo, las horas que estaban esperando pago dejan de tener plazo
+create function public.ag_save_hold(p_biz uuid, p_on boolean) returns void language plpgsql security definer set search_path='' as $$
+begin perform public.ag__need(p_biz,true);
+  update public.ag_businesses set hold_on=coalesce(p_on,false) where id=p_biz;
+  if not coalesce(p_on,false) then update public.ag_appointments set pay_by=null where business_id=p_biz and pay_by is not null; end if; end $$;
+revoke all on function public.ag_save_hold(uuid,boolean) from public, anon, authenticated;
+grant execute on function public.ag_save_hold(uuid,boolean) to authenticated;
 
 revoke all on function public.ag__set_pay_by(), public.ag__clear_pay_by(), public.ag__release() from public, anon, authenticated;

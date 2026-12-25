@@ -22,6 +22,8 @@ Crea los salones y sus códigos desde el panel de Level Glow: así parten con se
 
 **Dirección propia (opcional, gratis):** en Cloudflare, Workers, importa este repositorio, nombre `level-glow`, carpeta raíz `glow`. Queda en https://level-glow.lvlcutz.workers.dev/ con los pagos ya autorizados. Hazlo antes de entregar links a los salones.
 
+**Varios servicios en una reserva:** la clienta puede elegir hasta 5. Los hace seguidos una misma especialista, el precio y la duración se suman, y la visita suma un solo sello. Necesita `supabase/014_varios_servicios.sql`: aplícala antes de publicar.
+
 ## Vender a otra barbería
 
 Panel, "Barberías de la plataforma", "Código para un cliente". Envíale el código y el link `#crear`. Cada barbería ve solo sus datos. Desde ahí también puedes pausarla. Con "Crear barbería" la creas tú y luego la traspasas.

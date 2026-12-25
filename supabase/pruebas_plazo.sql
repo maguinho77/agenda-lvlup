@@ -22,6 +22,13 @@ insert into v select 's',id::text from ag_services where business_id=pg_temp.g('
 insert into v values ('d',((now() at time zone 'America/Santiago')::date + (8-extract(dow from (now() at time zone 'America/Santiago')))::int + 7)::text);
 update ag_businesses set deposit=3000 where id=pg_temp.g('z')::uuid; select ag_save_gateway(pg_temp.g('z')::uuid,'mp',true,'APP_USR-clave-prueba');
 
+-- Apagado al inicio: sin plazo y nada se libera
+select pg_temp.toma('off',1080,'911119999'); select pg_temp.ok((pg_temp.a('off')).pay_by is null and (pg_temp.a('off')).deposit=3000 and ag__release()=0,'apagado: con abono pendiente no hay plazo');
+select ag_save_hold(pg_temp.g('z')::uuid,true); update ag_businesses set deposit=0 where id=pg_temp.g('z')::uuid; select pg_temp.toma('loc',1140,'911119998');
+select pg_temp.ok((pg_temp.a('loc')).pay_by is null,'encendido: quien paga en el local no tiene plazo'); update ag_businesses set deposit=3000 where id=pg_temp.g('z')::uuid;
+select pg_temp.toma('ap',1020,'911119997'); select pg_temp.ok((pg_temp.a('ap')).pay_by is not null,'encendido: con pago exigido hay plazo'); select ag_save_hold(pg_temp.g('z')::uuid,false); select pg_temp.ok((pg_temp.a('ap')).pay_by is null,'al apagarlo se quita el plazo');
+select ag_save_hold(pg_temp.g('z')::uuid,true); update ag_appointments set status='cancelled' where business_id=pg_temp.g('z')::uuid; select pg_temp.z();
+
 -- Plazo
 select pg_temp.toma('a',600,'911110001');
 select pg_temp.ok(abs(extract(epoch from (pg_temp.a('a')).pay_by-(pg_temp.a('a')).created_at)-3600)<1,'solo en línea: 60 minutos');
