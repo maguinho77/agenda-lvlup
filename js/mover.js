@@ -1,4 +1,5 @@
 // Movimiento de la interfaz: siempre responde a algo que la persona tocó, nunca se mueve solo.
+// La excepción es la guía de inicio, que celebra: ver alegria.js
 // La firma son las franjas del poste de barbero, que giran un instante con cada elección.
 const quiet = matchMedia('(prefers-reduced-motion:reduce)'), app = document.querySelector('#app');
 const go = (e, k, o) => { if (e && !quiet.matches) return e.animate(k, { easing: 'cubic-bezier(.2,.9,.25,1)', ...o }); };
