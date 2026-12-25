@@ -155,10 +155,11 @@ const left = a => a.price - (a.paid_amount || 0), due = a => Math.max(0, a.depos
 let full = false;
 function payBox(a) {
   const on = online(), d = due(a), rest = left(a);
+  if (a.paid && a.status === 'cancelled') return `<div class="pane pay"><h2>Pagaste ${money(a.paid_amount)}, pero esta hora ya no es tuya</h2><p>Escríbele a la barbería para elegir otra hora o pedir la devolución.</p>${shop.phone ? `<a class="btn alt" href="${wa(shop.phone, `Hola, pagué ${money(a.paid_amount)} por la hora del ${fday(a.d)} a las ${hm(a.m)}, pero ya no aparece reservada.`)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}</div>`;
   if (a.paid && a.paid_amount) return `<div class="pane pay"><h2>Pagaste ${money(a.paid_amount)}</h2><p style="margin:0">${rest > 0 ? `Te queda pagar ${money(rest)} en el local.` : 'Tu hora está pagada completa.'}</p></div>`;
   if (a.status !== 'confirmed' || rest <= 0 || a.paid || (!on.length && !d)) return '';
   const part = d > 0 && d < rest, sum = on.length && (full || !d) ? rest : d || rest;
-  return `<div class="pane pay" id="pb"><h2>${d ? (d >= rest ? `Paga ${money(rest)} para confirmar` : `Abona ${money(d)} para confirmar`) : 'Paga ahora si quieres'}</h2><p>${d ? (part ? 'El abono se descuenta del total.' : 'Esta barbería recibe el pago en línea.') : 'También puedes pagar en el local, el día de tu hora.'}</p>
+  return `<div class="pane pay" id="pb"><h2>${d ? (d >= rest ? `Paga ${money(rest)} para confirmar` : `Abona ${money(d)} para confirmar`) : 'Paga ahora si quieres'}</h2><p>${d ? (part ? 'El abono se descuenta del total.' : 'Esta barbería recibe el pago en línea.') : 'También puedes pagar en el local, el día de tu hora.'}</p>${d && a.pay_by ? `<p class="note">Tienes hasta <b>${esc(a.pay_by)}</b>. Después, la hora se libera.</p>` : ''}
   ${part && on.length ? `<div class="chips" style="margin-bottom:12px"><button class="chip" data-act="pf" data-f="" aria-pressed="${!full}">Solo el abono<small>${money(d)}</small></button><button class="chip" data-act="pf" data-f="1" aria-pressed="${full}">Todo ahora<small>${money(rest)}</small></button></div>` : ''}
   ${on.length ? `<div class="row">${on.map(k => `<button class="btn gold" data-act="pay" data-k="${k}">Pagar ${money(sum)} con ${LOGO[k]}</button>`).join('')}</div>` : ''}
   ${d && a.pay_info ? `<p style="margin:14px 0 6px">${on.length ? 'O por transferencia:' : ''}</p><p class="note" style="white-space:pre-line;overflow-wrap:anywhere">${esc(a.pay_info)}</p><div class="row">${linkIn(a.pay_info) ? `<a class="btn alt" href="${esc(linkIn(a.pay_info))}" target="_blank" rel="noopener">Abrir link de pago</a>` : '<button class="btn alt" data-act="cpay">Copiar datos</button>'}${shop.phone ? `<a class="btn alt" href="${wa(shop.phone, `Hola, envío el comprobante de ${money(d)} por mi hora del ${fday(a.d)} a las ${hm(a.m)}.`)}" target="_blank" rel="noopener">Enviar comprobante</a>` : ''}</div>` : ''}</div>`;
@@ -177,7 +178,7 @@ const payActs = {
 // Al volver de la pasarela se consulta el pago hasta que aparezca confirmado
 async function waitPay(t) {
   history.replaceState(null, '', location.pathname + '?b=' + shop.slug + '#c-' + t); toast('Revisando tu pago…');
-  for (let i = 0; i < 5; i++) { try { if ((await pay({ action: 'check', token: t })).paid || (await api('ag_appt', { p_token: t }))?.paid) return toast('Pago recibido. Tu hora está confirmada.'); } catch { } await new Promise(r => setTimeout(r, 2500)); }
+  for (let i = 0; i < 5; i++) { try { const ok = (await pay({ action: 'check', token: t })).paid, a = await api('ag_appt', { p_token: t }); if (ok || a?.paid) return a?.status === 'cancelled' ? toast('Recibimos tu pago, pero la hora ya se había liberado.', true) : toast('Pago recibido. Tu hora está confirmada.'); } catch { } await new Promise(r => setTimeout(r, 2500)); }
   toast('Todavía no vemos el pago. Si ya pagaste, se confirmará solo en unos minutos.', true);
 }
 async function booked(a, again) {
@@ -204,7 +205,7 @@ async function manage(t) {
   full = false;
   const a = await api('ag_appt', { p_token: t }); if (!a) return toast('No encontramos esa reserva.', true); last = a;
   const ok = a.status === 'confirmed';
-  modal(ok ? 'Tu hora' : 'Reserva cerrada', `<div class="done">${ticket(a)}${ok ? calBtns(a) : ''}</div></div></div>${payBox(a)}${ok ? `${a.sure ? '<p class="note">Confirmaste que vienes. Te esperamos.</p>' : '<button class="btn gold wide" style="margin-bottom:10px" data-act="sure">Confirmo que voy</button>'}<div class="row"><button class="btn alt" data-act="mv">Cambiar día u hora</button><button class="btn txt" style="color:var(--bad)" data-act="cx">Cancelar hora</button></div>` : '<p>Esta reserva ya fue atendida o cancelada.</p>'}`, {
+  modal(ok ? 'Tu hora' : 'Reserva cerrada', `<div class="done">${ticket(a)}${ok ? calBtns(a) : ''}</div></div></div>${payBox(a)}${ok ? `${a.sure ? '<p class="note">Confirmaste que vienes. Te esperamos.</p>' : '<button class="btn gold wide" style="margin-bottom:10px" data-act="sure">Confirmo que voy</button>'}<div class="row"><button class="btn alt" data-act="mv">Cambiar día u hora</button><button class="btn txt" style="color:var(--bad)" data-act="cx">Cancelar hora</button></div>` : a.released && !a.paid ? '<p>No recibimos el abono a tiempo y la hora se liberó. Si todavía la quieres, reserva de nuevo.</p><a class="btn wide" href="#reservar">Reservar otra hora</a>' : '<p>Esta reserva ya fue atendida o cancelada.</p>'}`, {
     sure: b => run(b, async () => { await api('ag_confirm', { p_token: t }); toast('Asistencia confirmada.'); await manage(t); }), ...payActs, ics: () => ics(a), mv: b => run(b, () => mover(a)),
     cx: () => confirmBox('Cancelar hora', `Vas a liberar tu hora del ${fday(a.d)} a las ${hm(a.m)}.${a.paid_amount ? ` Pagaste ${money(a.paid_amount)}: la devolución la gestiona la barbería, escríbeles.` : ''}`, 'Cancelar hora', async () => { await api('ag_cancel', { p_token: t }); toast('Hora cancelada.'); setTimeout(horas); })
   });
