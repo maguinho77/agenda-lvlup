@@ -50,7 +50,7 @@ Ajustes, Equipo y horarios, "Dar acceso". Le llega un código y crea su cuenta. 
 - **Confirmar asistencia:** el recordatorio lleva un link donde el cliente confirma, cambia o cancela.
 - **Clientes fijos:** en "Nueva hora", usa "Repetir" para agendar cada 1 a 4 semanas.
 - **Avisos:** con el panel abierto suena un aviso por cada reserva en línea. "Activar avisos" muestra además la notificación del navegador.
-- **Abono:** en Ajustes, "Abono y reseñas", define el monto y cómo pagarlo. Se marca como recibido a mano en la agenda.
+- **Abono:** en Ajustes, "Pagos y reseñas", define el monto y cómo pagarlo. Se marca como recibido a mano en la agenda.
 - **Reseñas:** con el link de Google cargado, las horas atendidas muestran "Pedir reseña".
 - **Página de venta:** `barberias.html`. Quienes llenan el formulario aparecen en "Barberías de la plataforma", Interesados.
 - **Comisiones:** define el porcentaje en Equipo y horarios; el total aparece en Resumen. Solo lo ve el dueño.

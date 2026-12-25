@@ -160,6 +160,19 @@ set role authenticated; select pg_temp.como('00000000-0000-0000-0000-00000000000
 select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_save_promo(pg_temp.g('z')::uuid,true,7,'Ven a cortarte',null)$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
 select ag_push_off('https://fcm.googleapis.com/cli','el-filo'); reset role; select pg_temp.ok((select count(*)=0 from ag_push where customer_id is not null) and (select count(*)>0 from ag_push),'el cliente los apaga sin afectar al dueño'); set role authenticated;
 select pg_temp.como('00000000-0000-0000-0000-000000000001');
+-- Fotos de trabajos y guía de inicio
+set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001');
+insert into v select 'w1',ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA',' Degradado bajo ',pg_temp.g('b')::uuid)::text;
+select pg_temp.fails($$select ag_work_add(pg_temp.g('z')::uuid,'https://malo.cl/x.png')$$,'No pudimos usar'); select pg_temp.fails($$select ag_work_add(pg_temp.g('z')::uuid,null)$$,'No pudimos usar');
+select pg_temp.fails($$select ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA','',gen_random_uuid())$$,'Elige a alguien');
+select ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA') from generate_series(1,11); select pg_temp.fails($$select ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA')$$,'Ya tienes 12');
+select pg_temp.ok(jsonb_array_length(ag_work_list(pg_temp.g('z')::uuid))=12,'hasta 12 fotos por negocio'); select ag_guide(pg_temp.g('z')::uuid,'serv'); select ag_guide(pg_temp.g('z')::uuid,'serv');
+select pg_temp.ok(ag_panel(pg_temp.g('z')::uuid)->'guide'='["serv"]','la guía recuerda cada paso una vez'); select pg_temp.fails($$select ag_guide(pg_temp.g('z')::uuid,'otro')$$,'no existe');
+select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA')$$,'No tienes acceso'); select pg_temp.fails($$select ag_work_delete(pg_temp.g('w1')::uuid)$$,'No tienes acceso'); select pg_temp.fails($$select ag_work_list(pg_temp.g('z')::uuid)$$,'No tienes acceso'); select pg_temp.fails($$select ag_guide(pg_temp.g('z')::uuid,'link')$$,'No tienes acceso');
+reset role; set role anon; select pg_temp.fails($$select * from ag_works$$,'permission denied'); select pg_temp.fails($$select ag_work_delete(pg_temp.g('w1')::uuid)$$,'permission denied');
+select pg_temp.ok(jsonb_array_length(ag_shop('el-filo')->'works')=12 and ag_shop('el-filo')->'works'->0->'photo' is null,'el cliente ve la lista sin cargar las imágenes');
+select pg_temp.ok(ag_work_photo('el-filo',pg_temp.g('w1')::uuid) like 'data:image%' and ag_work_photo('otra',pg_temp.g('w1')::uuid) is null,'cada foto se entrega solo en su negocio');
+reset role; set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_work_delete(pg_temp.g('w1')::uuid); select pg_temp.ok(jsonb_array_length(ag_work_list(pg_temp.g('z')::uuid))=11,'quitar foto');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);

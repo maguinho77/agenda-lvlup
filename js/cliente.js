@@ -84,10 +84,18 @@ async function reservar() {
   if (B?.slug !== shop.slug) { B = { slug: shop.slug, s: null, b: null, d: null, m: null, days: {}, from: nowIn(shop.tz).d, n: 0, hrs: null, notes: '', ok: false }; }
   draw(); if (B.s) await loadDays(true);
 }
+// Fotos de trabajos: el servidor las guarda aparte y el celular las recuerda
+const wsrc = w => w.src || w.photo || `/app/${shop.slug}/${w.id}.img`;
+const gallery = () => shop.works?.length ? `<section class="step obras"><h2>Nuestros trabajos</h2><div>${shop.works.map(w => `<button data-act="wk" data-id="${w.id}" aria-label="Ver ${esc(w.caption) || 'foto de un trabajo'}"><img src="${esc(wsrc(w))}" alt="${esc(w.caption)}" loading="lazy" width="116" height="116"></button>`).join('')}</div></section>` : '';
+function work(w) {
+  const b = shop.barbers.find(b => b.id === w.barber_id);
+  modal(w.caption || 'Nuestros trabajos', `<img class="wbig" src="${esc(wsrc(w))}" alt="${esc(w.caption)}"><p style="margin:12px 0">${b ? 'Hecho por ' + esc(b.name) : ''}</p><button class="btn wide" data-act="go">${b ? 'Reservar con ' + esc(b.name) : 'Reservar hora'}</button>`,
+    { go: () => { closeModal(); if (b) { B.b = b.id; if (B.s && b.service_ids && !b.service_ids.includes(B.s)) B.s = null; B.d = B.m = null; B.days = {}; draw(); if (B.s) run(null, () => loadDays(true)); } $('.svcs').previousElementSibling.scrollIntoView({ behavior: 'smooth' }); } });
+}
 const svc = () => shop.services.find(s => s.id === B.s);
 function draw() {
   const s = svc(), bs = s ? shop.barbers.filter(b => !b.service_ids || b.service_ids.includes(s.id)) : [];
-  V(`<div class="book"><div>
+  V(`<div class="book"><div>${gallery()}
   <section class="step"><h2>¿Qué te haces?</h2><div class="svcs">${shop.services.map(x => `<button class="svc" data-act="svc" data-id="${x.id}" aria-pressed="${x.id === B.s}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
   ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip${b.photo ? ' ph' : ''}" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${pic(b.photo, 'face')}<span>${esc(b.name)}<small>${esc(b.bio) || 'Barbero'}</small></span></button>`).join('')}</div></section>
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
@@ -225,6 +233,7 @@ async function tarjeta() {
 const acts = {
   bigqr: bigQr, ...payActs, ...notiActs, ics: () => ics(last),
   hrs: () => modal('Horario', `<ul class="list">${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = shop.hours.find(x => x.dow === w); return `<li><span>${DAYS[w]}</span><span class="r">${h ? hm(h.from) + ' a ' + hm(h.to) : 'Cerrado'}</span></li>`; }).join('')}</ul>`),
+  wk: b => work(shop.works.find(w => w.id === b.dataset.id)),
   svc: b => run(null, async () => { const first = !B.s; B.s = b.dataset.id; if (B.b && !shop.barbers.find(x => x.id === B.b && (!x.service_ids || x.service_ids.includes(B.s)))) B.b = null; B.n = 0; B.days = {}; B.d = B.m = null; draw(); if (first && innerWidth < 900) go('#s2'); await loadDays(); }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
   day: b => run(null, async () => { B.d = b.dataset.d; B.m = null; B.hrs = null; drawDays(); drawTk(); await loadHrs(); }),
