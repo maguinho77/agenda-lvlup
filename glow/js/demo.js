@@ -1,6 +1,6 @@
 // Motor de demostración: imita las funciones de la base de datos con datos de ejemplo guardados en este navegador.
 import { store, nowIn, addDays, dow, CERAMICA, NAIL } from './util.js';
-const K = NAIL ? 'demo-nailspot' : 'demo', SLUG = NAIL ? 'nailspot' : 'casa-petalo';
+const K = NAIL ? 'demo-nailspot2' : 'demo', SLUG = NAIL ? 'nailspot' : 'casa-petalo';
 const abs = (d, m) => { const [y, a, b] = d.split('-'); return Date.UTC(y, a - 1, b) / 6e4 + m; };
 const now = () => { const n = nowIn(); return abs(n.d, n.m); };
 const rid = () => crypto.randomUUID?.() || 'x' + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -8,7 +8,7 @@ const fail = t => { throw new Error(t); };
 const phone = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 8) d = '569' + d; else if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length < 10 || d.length > 15) fail('Revisa el teléfono: escribe 9 dígitos, por ejemplo 9 1234 5678.'); return d; };
 let S, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const save = () => store.set(K, S);
-const WORKS = () => (NAIL ? [['Francesita fina', 'b1', 1], ['Cereza brillante', 'b2', 6], ['Efecto perla', 'b1', 2], ['Florcitas a mano', 'b3', 4], ['Lila con puntitos', 'b2', 7]] : [['Francesita fina', 'b1'], ['Efecto perla', 'b1'], ['Lifting de pestañas', 'b2'], ['Florcitas a mano', 'b1'], ['Balayage miel', 'b3']]).map(([caption, barber_id, n], i) => ({ id: 'w' + i, caption, barber_id, src: `img/trabajos/${n || i + 1}.webp` }));
+const WORKS = () => (NAIL ? [['Francesa clásica', 'b1', 'nail-francesa'], ['Rojo cereza', 'b2', 'nail-cereza'], ['Cromo perla', 'b1', 'nail-perla'], ['Nude con línea dorada', 'b3', 'nail-dorada'], ['Espresso', 'b2', 'nail-espresso']] : [['Francesita fina', 'b1'], ['Efecto perla', 'b1'], ['Lifting de pestañas', 'b2'], ['Florcitas a mano', 'b1'], ['Balayage miel', 'b3']]).map(([caption, barber_id, n], i) => ({ id: 'w' + i, caption, barber_id, src: `img/trabajos/${n || i + 1}.webp` }));
 function start() {
   const today = nowIn().d, wk = (f, t, off = [0]) => [1, 2, 3, 4, 5, 6, 0].filter(d => !off.includes(d)).flatMap(d => [{ dow: d, from: f, to: 840 }, { dow: d, from: 900, to: d === 6 ? 1080 : t }]);
   S = store.get(K); if (S && S.biz.mp_on === undefined) Object.assign(S.biz, { mp_on: true, flow_on: true, pay_local: true });
@@ -28,9 +28,9 @@ function start() {
       works: WORKS(), waits: [{ id: 'w1', d: addDays(today, 1), name: 'Camila Rivas', phone: '56900000090', service: 'Kapping gel', barber: 'Cami' }, { id: 'w2', d: addDays(today, 3), name: 'Renata Salas', phone: '56900000091', service: 'Balayage', barber: null }], appts: [], blocks: [], events: [], codes: [], last: addDays(today, -29)
     };
     if (NAIL) { // salón de presentación, solo uñas: /glow/?demo=nailspot
-      Object.assign(S.biz, { slug: SLUG, name: 'NailSpot', about: 'Tus uñas, a tu hora. Elige el servicio, el tono y listo.', address: 'Valparaíso', phone: '', instagram: '', color: CERAMICA[0], accent: CERAMICA[1], guide: ['local', 'marca', 'serv', 'equipo', 'avisos', 'link'] });
+      Object.assign(S.biz, { slug: SLUG, name: 'NailSpot', about: 'Manicure y nail art, con hora.', address: 'Valparaíso', phone: '', instagram: '', color: CERAMICA[0], accent: CERAMICA[1], guide: ['local', 'marca', 'serv', 'equipo', 'avisos', 'link'] });
       S.services = [sv('s1', 'Esmaltado permanente', 'Manicure, cutícula y color a elección', 16000, 60, 1), sv('s2', 'Kapping gel', 'Refuerza tu uña natural', 22000, 90, 2), sv('s3', 'Uñas soft gel', 'Largo y forma a tu gusto', 28000, 120, 3), sv('s4', 'Diseño nail art', 'Se suma a cualquier servicio de uñas', 8000, 30, 4), sv('s5', 'Pedicure spa', 'Exfoliación, masaje y esmaltado', 20000, 60, 5), sv('s6', 'Retiro de esmaltado', 'Sin dañar tu uña', 6000, 30, 6)];
-      S.barbers.forEach((b, i) => Object.assign(b, { service_ids: null, bio: ['Francesitas y nail art', 'Soft gel y kapping', 'Pedicure y esmaltado'][i] }));
+      S.barbers.forEach((b, i) => Object.assign(b, { service_ids: null, bio: ['Francesas y nail art', 'Soft gel y kapping', 'Pedicure y esmaltado'][i] }));
       S.waits[1].service = 'Uñas soft gel';
     }
     S.events = (NAIL ? [[0, 9, 'Kapping gel'], [0, 30, 'Esmaltado permanente'], [0, 52, 'Uñas soft gel'], [1, 5, 'Pedicure spa']] : [[0, 9, 'Kapping gel'], [0, 30, 'Esmaltado permanente'], [0, 52, 'Lifting de pestañas'], [1, 5, 'Balayage']]).map(([c, d, l], i) => ({ id: i + 1, c: 'c' + c, kind: 'stamp', qty: 1, label: l, at: Date.now() - d * 864e5 }));

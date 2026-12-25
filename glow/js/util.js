@@ -79,7 +79,7 @@ export const ico = {
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, on = h => con(h, '#f3efe2') >= con(h, '#3f1c2d') ? '#f3efe2' : '#3f1c2d';
 // Con estos colores el fondo es de azulejos de cerámica (ver «Cerámica rosada» en app.css)
-export const CERAMICA = ['#f6c9d3', '#a8436a'];
+export const CERAMICA = ['#ead0c9', '#8c4a52'];
 // Sin salón se usan los colores de Level Glow: rosa pétalo y frambuesa
 export function theme(s) {
   document.documentElement.classList.toggle('bw', !s?.color); document.documentElement.classList.toggle('ceramica', s?.color === CERAMICA[0] && s?.accent === CERAMICA[1]);

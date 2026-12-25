@@ -253,9 +253,11 @@ b,.btn,.tb button,.tag,.tabs a,.side nav a[aria-current]{font-weight:500}.sum b{
 .pasos .nuevo .n{animation:logro .6s cubic-bezier(.3,1.7,.5,1) .3s backwards}@keyframes logro{from{transform:scale(0) rotate(-90deg)}}
 /* iPhone: la fecha respeta el ancho y el alto de los demás campos */
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left}
-/* ── Cerámica rosada: azulejos esmaltados de fondo ── */
-.ceramica{--mut:#6d3f55;--line:#efc3ce}
-.ceramica body{background:#fdf3f3}.ceramica body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#fff5f73d,#fff5f73d),url(../img/ceramica.svg) 50% 0/300px}
-.ceramica .top,.ceramica .mtop{background:linear-gradient(168deg,#fff0 30%,#ffffffb8 44%,#fff0 47%),linear-gradient(180deg,#fbdde4,#f3bfcb);box-shadow:inset 0 -2px 0 #ffffffb0,0 10px 22px -14px #a8436a99}
-.ceramica :is(.step,.obras,.tonos)>h2+.mut,.ceramica .foot{text-shadow:0 0 6px #fdeef1,0 0 6px #fdeef1}
-.ceramica .svc:not(.no),.ceramica .pane,.ceramica .hora{box-shadow:0 8px 18px -14px #a8436a}.ceramica .cats .chip:not([aria-pressed=true]){background:#fffffff0}
+/* ── Cerámica rosada: muro de azulejos satinados (img/ceramica.webp se repite sin cortes) ── */
+.ceramica{--ink:#33211f;--mut:#6b524e;--line:#e2cdc7;--soft:#f3e6e2;--bg:#efdcd6;--pa:#f5eae6!important;--pb:#f8efea!important;--brillo:#ffffff66!important}
+.ceramica body{background:#e6cac4}.ceramica body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#fdf3f06b,#fdf3f06b),url(../img/ceramica.webp) 50% 0/384px}
+.ceramica .top,.ceramica .mtop{background:#fbf5f2f5;border-radius:0;box-shadow:0 1px 0 #d9bfb8,0 18px 30px -24px #33211f80}.ceramica .fan{display:none}
+.ceramica .obras button{border-radius:10px;box-shadow:0 10px 20px -12px #33211f80;height:154px}.ceramica .obras button,.ceramica .wk{background:#e6cac4}
+.ceramica .svc,.ceramica .pane,.ceramica .hora,.ceramica .card,.ceramica .ticket,.ceramica .grid{border-radius:14px}.ceramica .svc:not(.no),.ceramica .pane,.ceramica .hora{box-shadow:0 10px 22px -16px #33211f8c}
+.ceramica .cats .chip:not([aria-pressed=true]){background:#fffffff0}
+.ceramica .st.on{background:linear-gradient(165deg,#a5656c,#8c4a52 45%,#76393f);box-shadow:0 6px 12px -8px #33211fb0}.ceramica .st.on::after,.ceramica .st.on::before{opacity:.35}.ceramica .tabs a[aria-current],.ceramica .side nav a[aria-current]{background:#f0ddd7;color:var(--ink)}.ceramica .ap.done{background:#f1ebe7}
