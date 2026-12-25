@@ -179,3 +179,5 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}.pal{display:inline-fle
 .pasos .nuevo .n{animation:logro .6s cubic-bezier(.3,1.7,.5,1) .3s backwards}@keyframes logro{from{transform:scale(0) rotate(-90deg)}}
 /* iPhone: la fecha respeta el ancho y el alto de los demás campos */
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left}
+/* Vista previa del ícono en la pantalla de inicio */
+.inicio{display:grid;justify-items:center;gap:8px;padding:6px 0 18px;text-align:center}.inicio img{border-radius:18px;box-shadow:0 8px 18px -8px #0007}.inicio b{font-size:14px;font-weight:500;max-width:190px}.ipasos{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}

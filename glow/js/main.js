@@ -1,5 +1,6 @@
 import { CFG, DEMO, NAIL, EMBED, $, store, esc, bind, toast } from './util.js';
 import { api, auth } from './api.js';
+import { homeApp } from './inicio.js';
 import { cliente } from './cliente.js';
 import './vivo.js';
 import { panel } from './panel.js';
@@ -12,15 +13,6 @@ function mudado(b) {
 }
 export const slug = DEMO ? (NAIL ? 'nailspot' : 'casa-petalo') : mudado(qs.get('b') || CFG.slug || store.get('slug') || '');
 let shop, seq = 0;
-// Nombre y dirección con que se guarda en la pantalla de inicio: los del salón, o los generales en el panel
-function homeApp(s) {
-  if (EMBED) return;
-  $('meta[name=apple-mobile-web-app-title]').content = s?.name || 'Mi salón';
-  $('link[rel=apple-touch-icon]').href = s?.icon_v && !DEMO ? `app/${s.slug}/${s.icon_v}.png` : 'img/icon-180.png';
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); // iPhone abre la página actual desde el ícono; el resto, la dirección del manifiesto
-  const l = $('link[rel=manifest]') || Object.assign(document.createElement('link'), { rel: 'manifest' }), h = s && !DEMO ? `app/${s.slug}.webmanifest${ios ? '?ios' : ''}` : ios ? 'manifest-ios.json' : 'manifest.json';
-  if (l.getAttribute('href') !== h) { l.setAttribute('href', h); document.head.append(l); }
-}
 async function route() {
   const h = auth.link(location.hash.slice(1)), my = ++seq;
   try {

@@ -116,6 +116,13 @@ export async function appIcon(src, color) {
   const W = r - l + 1, H = b - t + 1, f = Math.min(S * .76 / Math.max(W, H), S * .9 / Math.hypot(W, H));
   y.drawImage(a, l, t, W, H, (S - W * f) / 2, (S - H * f) / 2, W * f, H * f); return o.toDataURL('image/png');
 }
+// Sin logo, el ícono lleva las iniciales del local con sus colores
+export async function inicialesIcon(name, c, a) {
+  c ||= '#f9cfdc'; a ||= '#a63a6d'; const w = name.split(/[\s&.,·-]+/).filter(x => x && !/^(by|de|del|la|las|el|los|y|and|the)$/i.test(x)), t = (w.length ? w : [name]).slice(0, 2).map(x => [...x][0]).join('').toUpperCase();
+  const f = z => `400 ${z}px Italiana`; await document.fonts.load(f(80), t).catch(() => { });
+  const S = 192, o = Object.assign(document.createElement('canvas'), { width: S, height: S }), y = o.getContext('2d'); y.fillStyle = c; y.fillRect(0, 0, S, S); y.fillStyle = con(c, a) >= 3 ? a : on(c); y.textAlign = 'center';
+  let z = 112; y.font = f(z); const m = y.measureText(t).width; if (m > 124) y.font = f(z *= 124 / m); const q = y.measureText(t); y.fillText(t, S / 2 + (q.actualBoundingBoxLeft - q.actualBoundingBoxRight) / 2, S / 2 + (q.actualBoundingBoxAscent - q.actualBoundingBoxDescent) / 2); return o.toDataURL('image/png');
+}
 // La tarjeta wallet de fidelización: la misma en el celular de la clienta y en el panel
 export function walletCard(c, shop) {
   const need = shop.stamps_need, n = Math.min(c.stamps, need), full = c.stamps >= need;

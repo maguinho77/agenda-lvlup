@@ -29,7 +29,8 @@ export default {
     const name = s?.name || (glow ? 'Mi salón' : 'Mi barbería'), url = base + '/?b=' + slug, color = s?.color || (glow ? '#f9cfdc' : '#101113');
     const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `${base}/app/${slug}/${s.icon_v}.png`, sizes: '192x192', type: 'image/png', purpose })) : own(base);
     // En iPhone va sin dirección de inicio: así el ícono abre la página desde donde se guardó, que lleva el perfil del cliente
-    const from = new URL(req.url).searchParams.has('ios') ? {} : { id: url, start_url: url, scope: base + '/' };
+    const q = new URL(req.url).searchParams, go = q.has('panel') ? url + '&panel=1' : url; // el panel se guarda aparte de la página de reservas
+    const from = q.has('ios') ? {} : { id: go, start_url: q.has('panel') ? go + '#panel' : go, scope: base + '/' };
     return new Response(JSON.stringify({ ...from, name, short_name: name, lang: 'es-CL', display: 'standalone', background_color: color, theme_color: color, icons }),
       { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': ok ? 'public, max-age=300' : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   }

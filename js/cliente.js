@@ -1,8 +1,8 @@
 import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink } from './util.js';
 import { api, pay } from './api.js';
+import { instalar, instalada } from './inicio.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
-let B = null, shop, root, installEvt;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+let B = null, shop, root;
 const cardKey = () => 'card-' + shop.slug, apKey = () => 'appts-' + shop.slug;
 const getCard = () => store.get(cardKey());
 
@@ -227,7 +227,7 @@ async function tarjeta() {
   if (!EMBED) history.replaceState(null, '', '#t-' + tk); // así el ícono en iPhone abre esta tarjeta
   const prev = store.get('seen-' + tk, c.stamps); store.set('seen-' + tk, c.stamps); const left = shop.stamps_need - c.stamps;
   V(`<div class="two"><div><div class="${c.stamps > prev ? 'stamped' : ''}">${walletCard(c, shop)}</div><p class="mut" style="margin:14px 4px">Muestra el código en caja. Si reservaste hora, el sello se suma solo cuando te atienden.</p>
-   ${EMBED || matchMedia('(display-mode:standalone)').matches ? '' : `<button class="btn alt wide" data-act="inst">Guardar en la pantalla de inicio</button>`}</div>
+   ${instalada() ? '' : `<button class="btn alt wide" data-act="inst">Guardar en inicio</button>`}</div>
    <div>${notiBox()}<section class="pane"><h2>${left > 0 ? (left === 1 ? 'Te falta 1 sello' : `Te faltan ${left} sellos`) : 'Tu premio está listo'}</h2><p>${left > 0 ? `Al completar ${shop.stamps_need} ganas: ${esc(shop.reward.toLowerCase())}.` : 'Avísale a tu barbero que quieres canjearlo.'}</p><a class="btn" href="#reservar">Reservar una hora</a></section>
    <section class="pane"><h2>Movimientos</h2><ul class="list">${c.events.map(e => `<li><span>${e.kind === 'stamp' ? 'Sello, ' : e.kind === 'redeem' ? 'Canje, ' : ''}${esc(e.label)}</span><time>${new Date(e.at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })}</time></li>`).join('') || '<li class="mut">Tu primer sello aparecerá aquí.</li>'}</ul></section></div></div>`);
 }
@@ -260,5 +260,5 @@ const acts = {
   man: b => run(b, () => manage(b.dataset.t)),
   again: b => { if (!shop.services.some(s => s.id === b.dataset.s)) return toast('Ese servicio ya no está disponible.', true); B = null; location.hash = 'reservar'; setTimeout(() => $(`.svc[data-id="${CSS.escape(b.dataset.s)}"]`)?.click(), 80); },
   forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envía la barbería.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
-  inst: async () => { if (installEvt) { installEvt.prompt(); installEvt = null; return; } const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); modal('Guardar en la pantalla de inicio', ios ? '<p>En Safari, toca el botón Compartir y elige “Agregar a inicio”. La tarjeta quedará como una app más.</p>' : '<p>Abre el menú del navegador y elige “Agregar a la pantalla principal” o “Instalar app”.</p>'); }
+  inst: () => instalar(shop),
 };

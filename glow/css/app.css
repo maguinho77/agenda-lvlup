@@ -261,3 +261,5 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=
 .ceramica .svc,.ceramica .pane,.ceramica .hora,.ceramica .card,.ceramica .ticket,.ceramica .grid{border-radius:14px}.ceramica .svc:not(.no),.ceramica .pane,.ceramica .hora{box-shadow:0 10px 22px -16px #33211f8c}
 .ceramica .cats .chip:not([aria-pressed=true]){background:#fffffff0}
 .ceramica .st.on{background:linear-gradient(165deg,#a5656c,#8c4a52 45%,#76393f);box-shadow:0 6px 12px -8px #33211fb0}.ceramica .st.on::after,.ceramica .st.on::before{opacity:.35}.ceramica .tabs a[aria-current],.ceramica .side nav a[aria-current]{background:#f0ddd7;color:var(--ink)}.ceramica .ap.done{background:#f1ebe7}
+/* Vista previa del ícono en la pantalla de inicio */
+.inicio{display:grid;justify-items:center;gap:8px;padding:6px 0 18px;text-align:center}.inicio img{border-radius:18px;box-shadow:0 8px 18px -8px #0007}.inicio b{font-size:14px;font-weight:500;max-width:190px}.ipasos{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}

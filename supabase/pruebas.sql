@@ -116,6 +116,7 @@ select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA'); select p
 select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:text/html;base64,AAAA')$$,'No pudimos crear');
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,AAAA')$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
 select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227','data:image/png;base64,BBBB'); select pg_temp.ok(ag_icon('el-filo') is null and ag_shop('el-filo')->>'icon_v'='','al cambiar el logo el ícono viejo deja de usarse');
+select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#c9a227',''); select ag_save_icon(pg_temp.g('z')::uuid,'data:image/png;base64,CCCC'); select pg_temp.ok(length(ag_shop('el-filo')->>'icon_v')=8,'sin logo también guarda ícono'); select ag_save_brand(pg_temp.g('z')::uuid,'#141414','#ffffff',''); select pg_temp.ok(ag_shop('el-filo')->>'icon_v'='','al cambiar el segundo color se dibuja de nuevo');
 -- Perfil
 insert into v select 'pf',ag_profile_create('el-filo',' María  José ','Pérez','9 7777 1111','data:image/webp;base64,AAAA',true)->>'card';
 select pg_temp.ok(ag_profile(pg_temp.g('pf'))->>'first'='María José' and ag_profile(pg_temp.g('pf'))->>'last'='Pérez' and ag_profile(pg_temp.g('pf'))->>'photo'<>'','el perfil guarda nombre, apellido y foto');
