@@ -2,14 +2,20 @@ import { CFG, DEMO, store } from './util.js';
 import { demo } from './demo.js';
 let ses = store.get('ses');
 const setSes = s => { ses = s; store.set('ses', s); };
+// Errores de la cuenta que Supabase entrega en inglés
+const VENCIDO = 'Ese link venció o ya se usó. Pide uno nuevo.';
+const DICHO = { same_password: 'Elige una contraseña distinta a la actual.', weak_password: 'Esa contraseña es muy fácil de adivinar. Prueba con una más larga, con letras y números.', over_email_send_rate_limit: 'Ya se pidieron varios correos. Espera unos minutos e intenta de nuevo.', over_request_rate_limit: 'Hubo demasiados intentos. Espera unos minutos e intenta de nuevo.', email_address_not_authorized: 'Por ahora no podemos enviar el correo. Avisa a quien administra la plataforma.', email_address_invalid: 'Revisa el correo: no parece válido.' };
 async function call(path, body, token, method = 'POST') {
   let r; try { r = await fetch(CFG.url + path, { method, headers: { apikey: CFG.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) }); }
   catch { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch { }
-  if (!r.ok) { const m = j?.message || j?.msg || j?.error_description || j?.error || 'El servidor no respondió. Intenta de nuevo.'; const e = new Error(/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /different from the old/i.test(m) ? 'Elige una contraseña distinta a la actual.' : m); e.status = r.status; throw e; }
+  if (!r.ok) { const m = j?.message || j?.msg || j?.error_description || j?.error || 'El servidor no respondió. Intenta de nuevo.'; const e = new Error(DICHO[j?.error_code] || (/Error sending/i.test(m) ? DICHO.email_address_not_authorized : '') || (/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /different from the old/i.test(m) ? 'Elige una contraseña distinta a la actual.' : m)); e.status = r.status; throw e; }
   return j;
 }
 const keep = j => setSes({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email });
+// El link del correo trae una sesión que solo sirve para definir la contraseña. Queda en esta pestaña hasta usarla
+const rec = { get() { try { return JSON.parse(sessionStorage.getItem('lvlup-clave')); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem('lvlup-clave', JSON.stringify(v)) : sessionStorage.removeItem('lvlup-clave'); } catch { } } };
+const caduca = e => { if (e.status === 401 || e.status === 403) { rec.set(null); e = new Error(VENCIDO); e.vencido = true; } return e; };
 let refreshing;
 async function token() {
   if (!ses) return null;
@@ -32,5 +38,16 @@ export const auth = {
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },
   async signup(code, email, password) { if (DEMO) throw new Error('En la demostración no se crean cuentas.'); await call('/functions/v1/ag-signup', { code, email, password }); await this.login(email, password); },
   async password(p) { if (DEMO) return; await call('/auth/v1/user', { password: p }, await token(), 'PUT'); },
+  async forgot(email) { await call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname.replace(/index\.html$/, '')), { email }); },
+  // Reconoce el regreso desde el correo, saca las claves de la dirección y devuelve la sección que corresponde
+  link(h) {
+    if (DEMO || !/(^|&)(access_token|error_code)=/.test(h)) return h;
+    const q = Object.fromEntries(new URLSearchParams(h)), ok = q.type === 'recovery' && q.access_token, to = ok ? 'clave-nueva' : 'clave';
+    rec.set(ok ? { access_token: q.access_token, refresh_token: q.refresh_token, expires_in: q.expires_in } : null); this.aviso = ok ? '' : VENCIDO;
+    history.replaceState(null, '', '#' + to); return to;
+  },
+  // Correo de la cuenta del link, o null si no hay un link vigente
+  async recovering() { const r = rec.get(); if (!r) return null; try { return (await call('/auth/v1/user', undefined, r.access_token, 'GET')).email; } catch (e) { throw caduca(e); } },
+  async reset(p) { const r = rec.get(); if (!r) throw caduca({ status: 401 }); let user; try { user = await call('/auth/v1/user', { password: p }, r.access_token, 'PUT'); } catch (e) { throw caduca(e); } rec.set(null); keep({ ...r, user }); },
   async logout() { if (DEMO) return store.set('in', false); const t = ses?.at; setSes(null); try { await call('/auth/v1/logout?scope=local', {}, t); } catch { } }
 };

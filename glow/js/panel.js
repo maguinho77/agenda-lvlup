@@ -17,6 +17,8 @@ export async function panel(el, h, slug) {
   if (el === root && P && vw === 'ajustes' && view === 'ajustes' && $('#v') && auth.in()) { tab = sub || null; return ajustes(); }
   root = el; stopCam(); clearInterval(timer); clearInterval(newsTimer); document.title = 'Mi panel';
   if (h === 'crear') return auth.in() && !DEMO ? useCode() : signup();
+  if (!DEMO && h === 'clave') return forgot();
+  if (!DEMO && h === 'clave-nueva') return newPass();
   if (!auth.in()) return login();
   if (!root.querySelector('.pn')) root.innerHTML = '<p class="load">Abriendo el panel…</p>'; bind(root, acts);
   try { const [m, mios] = await Promise.all([api('ag_me'), api('ag_belleza')]); me = { ...m, shops: m.shops.filter(s => mios.includes(s.id)) }; } catch (e) { if (!auth.in()) { toast(e.message, true); return login(); } throw e; }
@@ -60,9 +62,30 @@ const reload = async () => { P = await api('ag_panel', { p_biz: P.id }); theme(P
 function login() {
   theme();
   root.innerHTML = `<div class="top"><div class="in" style="padding-top:14px;padding-bottom:14px"><a href="#reservar" style="color:var(--oncard)">Volver a reservas</a></div><div class="pole"></div></div><div class="login"><span class="lc">Level Glow</span><h1>Panel del salón</h1>
-  ${DEMO ? `<p>En esta demostración entras sin contraseña, como dueña de un salón de ejemplo.</p><button class="btn wide" data-act="dm">Entrar al panel de ejemplo</button>` : `<form data-act="in"><label for="le">Correo</label><input id="le" name="email" type="email" autocomplete="username" required><label for="lp">Contraseña</label><input id="lp" name="password" type="password" autocomplete="current-password" required><button class="btn wide" style="margin-top:16px" type="submit">Entrar</button></form><p style="margin-top:20px">¿Primera vez? <a href="#crear">Crea tu acceso con tu código</a>.</p>`}</div>`;
+  ${DEMO ? `<p>En esta demostración entras sin contraseña, como dueña de un salón de ejemplo.</p><button class="btn wide" data-act="dm">Entrar al panel de ejemplo</button>` : `<form data-act="in"><label for="le">Correo</label><input id="le" name="email" type="email" autocomplete="username" required><label for="lp">Contraseña</label><input id="lp" name="password" type="password" autocomplete="current-password" required><button class="btn wide" style="margin-top:16px" type="submit">Entrar</button></form><p style="margin-top:20px"><a href="#clave">¿Olvidaste tu contraseña?</a></p><p>¿Primera vez? <a href="#crear">Crea tu acceso con tu código</a>.</p>`}</div>`;
   const ok = () => { go('panel-agenda'); };
   bind(root, { dm: b => run(b, async () => { await auth.login(); ok(); }), in: (b, v) => run(b, async () => { await auth.login(v.email.trim(), v.password); ok(); }) });
+}
+// Recuperar la contraseña: pedir el correo y, al volver desde su link, definir una nueva
+function forgot() {
+  theme(); const av = auth.aviso; auth.aviso = '';
+  root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Recupera tu contraseña</h1>${av ? `<p class="note" role="alert">${esc(av)}</p>` : ''}<p class="mut">Escribe el correo con que entras al panel y te enviaremos un link para definir una nueva.</p><form data-act="fg"><label for="fe">Correo</label><input id="fe" name="email" type="email" autocomplete="username" required><button class="btn wide" style="margin-top:16px" type="submit">Enviar correo</button></form><p style="margin-top:20px"><a href="#panel">Volver a entrar</a></p></div>`;
+  bind(root, { fg: (b, v) => run(b, async () => {
+    const m = v.email.trim(); await auth.forgot(m);
+    root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Revisa tu correo</h1><p role="status">Si <b>${esc(m)}</b> tiene una cuenta, te llegará un link para definir tu contraseña nueva. Vence en una hora y sirve una sola vez.</p><p class="mut">Si no aparece en unos minutos, revisa la carpeta de spam.</p><button class="btn alt wide" data-act="again">Pedir otro correo</button><p style="margin-top:20px"><a href="#panel">Volver a entrar</a></p></div>`;
+    bind(root, { again: forgot });
+  }) });
+}
+async function newPass() {
+  theme(); root.innerHTML = '<p class="load">Revisando el link…</p>';
+  const otra = t => { auth.aviso = t; history.replaceState(null, '', '#clave'); forgot(); };
+  let m; try { m = await auth.recovering(); } catch (e) { if (e.vencido) return otra(e.message); throw e; }
+  if (!m) return otra('Abre el link del correo para definir tu contraseña, o pide uno nuevo.');
+  root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Define tu contraseña</h1><form data-act="np"><label for="ne">Cuenta</label><input id="ne" type="email" autocomplete="username" value="${esc(m)}" readonly><label for="np">Contraseña nueva (mínimo 8 caracteres)</label><input id="np" name="p" type="password" autocomplete="new-password" minlength="8" required><button class="btn wide" style="margin-top:16px" type="submit">Guardar y entrar</button></form></div>`;
+  bind(root, { np: (b, v) => run(b, async () => {
+    try { await auth.reset(v.p); } catch (e) { if (e.vencido) return otra(e.message); throw e; }
+    toast('Contraseña cambiada.'); history.replaceState(null, '', '#panel-agenda'); go('panel-agenda');
+  }) });
 }
 function signup() {
   theme();
