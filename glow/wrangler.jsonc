@@ -5,5 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "./" },
-  "vars": { "GLOW": "1", "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" }
+  "vars": { "GLOW": "1", "SB_URL": "https://xctkxpwnkbrelbkaniwj.supabase.co", "SB_KEY": "sb_publishable_XFxc1wrEJ8_vdTsTRDaIrg_Em9Ad0Rv" },
+  // Vistas previas de cada pull request: sin conexión a la base real. La página usa datos de ejemplo (demo en js/config.js)
+  "previews": { "vars": { "GLOW": "1", "SB_URL": "https://sin-base.invalid", "SB_KEY": "vista-previa" } }
 }

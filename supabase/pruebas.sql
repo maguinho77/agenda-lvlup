@@ -160,6 +160,21 @@ set role authenticated; select pg_temp.como('00000000-0000-0000-0000-00000000000
 select pg_temp.como('00000000-0000-0000-0000-000000000003'); select pg_temp.fails($$select ag_save_promo(pg_temp.g('z')::uuid,true,7,'Ven a cortarte',null)$$,'No tienes acceso'); select pg_temp.como('00000000-0000-0000-0000-000000000001');
 select ag_push_off('https://fcm.googleapis.com/cli','el-filo'); reset role; select pg_temp.ok((select count(*)=0 from ag_push where customer_id is not null) and (select count(*)>0 from ag_push),'el cliente los apaga sin afectar al dueño'); set role authenticated;
 select pg_temp.como('00000000-0000-0000-0000-000000000001');
+-- El cliente cancela o cambia su hora: aviso al celular del dueño y al panel abierto
+reset role; select pg_temp.z(); insert into v select 'cd',(select key from jsonb_each_text(ag_days('el-filo',pg_temp.g('s9')::uuid,pg_temp.g('b9')::uuid,current_date+10,14)) where value::int>10 order by key limit 1);
+insert into v select 'ch',ag_book('el-filo',pg_temp.g('s9')::uuid,pg_temp.g('b9')::uuid,pg_temp.g('cd')::date,900,'Eva Luz','955551111','',true)->>'token';
+update ag_appointments set created_at=now()-interval '1 day' where token=pg_temp.g('ch'); select pg_temp.z(); set role anon;
+select ag_move(pg_temp.g('ch'),pg_temp.g('cd')::date,900); select pg_temp.ok(pg_temp.u()='','elegir la misma hora no avisa');
+select ag_move(pg_temp.g('ch'),pg_temp.g('cd')::date,960); select pg_temp.ok(pg_temp.u() like 'staff|Cambio de hora|Eva Luz: Corte con Nico. Nueva hora: % a las 16:00. Antes: % a las 15:00.|/?b=el-filo&aviso='||pg_temp.g('cd')||'#panel-agenda','aviso de cambio: '||pg_temp.u()); select pg_temp.z();
+reset role; set role authenticated; insert into v select 'n1',ag_news(pg_temp.g('z')::uuid,now()-interval '1 hour')::text;
+select pg_temp.ok((select count(*)=1 from jsonb_array_elements(pg_temp.g('n1')::jsonb->'changes') x where x->>'name'='Eva Luz' and x->>'change'='move' and x->>'m'='960' and x->>'from_d'=pg_temp.g('cd')) and pg_temp.g('n1')::jsonb->>'items' not like '%Eva Luz%','el panel ve el cambio, no una reserva nueva');
+select pg_temp.ok(ag_news(pg_temp.g('z')::uuid,null)->'changes'='[]','sin fecha no trae cambios antiguos');
+reset role; update ag_appointments set paid_amount=5000 where token=pg_temp.g('ch'); set role anon;
+select ag_cancel(pg_temp.g('ch')); select pg_temp.ok(pg_temp.u() like 'staff|Hora cancelada|Eva Luz: Corte con Nico, % a las 16:00. Había pagado $5.000.|/?b=el-filo&aviso=%','aviso de cancelación: '||pg_temp.u()); select pg_temp.z();
+select pg_temp.fails($$select ag_cancel(pg_temp.g('ch'))$$,'ya no se puede cambiar'); select pg_temp.fails($$select ag__push_change(null)$$,'permission denied'); select pg_temp.ok(pg_temp.u()='','cancelar dos veces avisa una');
+reset role; set role authenticated; select pg_temp.ok((select count(*)=1 from jsonb_array_elements(ag_news(pg_temp.g('z')::uuid,now()-interval '1 hour')->'changes') x where x->>'name'='Eva Luz' and x->>'change'='cancel'),'el panel ve la cancelación una vez');
+insert into v select 'eq',ag_staff_book(pg_temp.g('z')::uuid,pg_temp.g('b9')::uuid,pg_temp.g('s9')::uuid,pg_temp.g('cd')::date,900,'Eva Luz','955551111')->>'id';
+select ag_staff_move(pg_temp.g('eq')::uuid,pg_temp.g('b9')::uuid,pg_temp.g('cd')::date,960); select ag_status(pg_temp.g('eq')::uuid,'cancelled'); select pg_temp.ok(pg_temp.u()='' and ag_news(pg_temp.g('z')::uuid,now()-interval '1 hour')->>'changes' not like '%'||pg_temp.g('eq')||'%','lo que hace el equipo no genera aviso');
 -- Fotos de trabajos y guía de inicio
 set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001');
 insert into v select 'w1',ag_work_add(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA',' Degradado bajo ',pg_temp.g('b')::uuid)::text;
@@ -182,3 +197,22 @@ select pg_temp.fails($$select ag_use_code(pg_temp.g('t'))$$,'ya se usó');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); select pg_temp.fails($$select ag_panel(pg_temp.g('z')::uuid)$$,'No tienes acceso');
 select pg_temp.ok((ag_me()->>'platform')::boolean and jsonb_array_length(ag_admin()->'shops')=2,'el administrador general conserva la plataforma');
 reset role; select pg_temp.ok((select not mp_on and not flow_on and pay_local and deposit=0 and pay_info='' from ag_businesses where id=pg_temp.g('z')::uuid) and (select count(*)=0 from vault.secrets),'al traspasar se borran las claves de pago');
+-- Level Glow: mismos avisos en un salón
+insert into ag_codes(code,kind,platform) values ('GLOW','shop',false); set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002');
+insert into v select 'gz',ag_use_code_belleza('GLOW','Casa Pétalo','casa-petalo','Cami','unas'); select pg_temp.ok(ag_belleza() ? pg_temp.g('gz') and not ag_belleza() ? (select x from v where k='z2'),'solo el salón es de belleza');
+select ag_push_staff('https://web.push.apple.com/glow',pg_temp.k(),repeat('c',22)); reset role; select pg_temp.z(); set role anon;
+insert into v select 'gs',(ag_shop('casa-petalo')->'services'->0->>'id'); insert into v select 'gd',(select key from jsonb_each_text(ag_days('casa-petalo',pg_temp.g('gs')::uuid,null,current_date+3,14)) where value::int>5 order by key limit 1);
+insert into v select 'gt',ag_book('casa-petalo',pg_temp.g('gs')::uuid,null,pg_temp.g('gd')::date,600,'Paz Mora','955552222','',true)->>'token'; select pg_temp.z();
+select ag_move(pg_temp.g('gt'),pg_temp.g('gd')::date,660); select pg_temp.ok(pg_temp.u() like 'staff|Cambio de hora|Paz Mora: Esmaltado permanente con Cami. Nueva hora: %|/?b=casa-petalo&aviso=%','salón: aviso de cambio'); select pg_temp.z();
+select ag_cancel(pg_temp.g('gt')); select pg_temp.ok(pg_temp.u() like 'staff|Hora cancelada|Paz Mora: Esmaltado permanente con Cami, % a las 11:00.|/?b=casa-petalo&aviso=%','salón: aviso de cancelación');
+reset role; select pg_temp.ok((select count(*)=1 from jsonb_array_elements(ag_push_claim()->'items') x where x->>'endpoint'='https://web.push.apple.com/glow' and x->>'title'='Hora cancelada'),'el aviso sale solo al celular del salón');
+-- Interesados: aviso al celular de quien administra la plataforma, aunque ya no tenga barberías
+select pg_temp.z(); set role anon; select ag_lead('Rosa','Barber Rosa','955556666','',true); select pg_temp.ok(pg_temp.u() like 'lead|Piden una demostración|Rosa, de Barber Rosa. Toca%|/?aviso=1#panel-plataforma','aviso de interesado: '||pg_temp.u());
+reset role; select pg_temp.ok((select jsonb_agg(x->>'endpoint')='["https://web.push.apple.com/due"]' from jsonb_array_elements(ag_push_claim()->'items') x),'llega solo al administrador, no a otros dueños');
+set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_push_off('https://web.push.apple.com/due'); set role anon; select ag_lead('Luz','Salón Luz','955557777','Level Glow',true); select pg_temp.ok(pg_temp.u()='','apagadas no avisa');
+set role authenticated; reset role; delete from ag_members where user_id='00000000-0000-0000-0000-000000000001'; set role authenticated;
+select ag_push_staff('https://web.push.apple.com/adm',pg_temp.k(),repeat('d',22)); select pg_temp.ok(pg_temp.u() like 'lead|Notificaciones activadas|%','sin barberías también las activa'); select pg_temp.z();
+select ag_push_staff('https://web.push.apple.com/adm',pg_temp.k(),repeat('d',22)); select pg_temp.ok(pg_temp.u()='','volver a entrar no repite el aviso');
+set role anon; select ag_lead('Luz','Salón Luz','955557777','Level Glow',true); select pg_temp.ok(pg_temp.u() like 'lead|%|Luz, de Salón Luz (Level Glow). %','aviso de interesado de Level Glow'); select pg_temp.z();
+set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000002'); select ag_push_staff('https://web.push.apple.com/adm',pg_temp.k(),repeat('d',22)); select pg_temp.z(); set role anon; select pg_temp.como(''); select ag_lead('Eva','Barber Eva','955558888','',true); select pg_temp.ok(pg_temp.u()='','si el celular pasa a otra cuenta deja de recibir interesados');
+reset role;
