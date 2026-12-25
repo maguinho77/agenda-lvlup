@@ -87,7 +87,7 @@ async function reservar() {
   draw(); if (B.s.length) await loadDays(true);
 }
 // B.s: los servicios elegidos, en el orden en que se tocaron. Una sola especialista los hace seguidos
-let pre = null; const MAX = 1; // pasa a 5 cuando 014_varios_servicios.sql esté aplicada en la base real; con 1, tocar otro servicio reemplaza al anterior
+let pre = null; const MAX = 5;
 const does = (b, ids) => !b.service_ids || ids.every(i => b.service_ids.includes(i)), can = ids => shop.barbers.some(b => does(b, ids));
 // Suma los servicios elegidos como si fueran uno; null si no hay ninguno
 function svc() {
@@ -116,7 +116,7 @@ function draw() {
   const cats = [...new Set(shop.services.map(tipo))];
   const s = svc(), bs = s ? shop.barbers.filter(b => does(b, B.s)) : [];
   V(`<div class="book"><div>${gallery()}
-  <section class="step"><h2>¿Qué te haces?</h2>${MAX > 1 && shop.services.length > 1 ? '<p class="mut">Puedes elegir más de un servicio para la misma hora.</p>' : ''}${cats.length > 1 ? `<div class="chips cats">${["", ...cats].map(k => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${k === (B.k || "")}">${k || "Todos"}</button>`).join("")}</div>` : ""}<div class="svcs">${shop.services.filter(x => !B.k || tipo(x) === B.k).map(x => `<button class="svc${MAX === 1 || B.s.includes(x.id) || can([...B.s, x.id]) ? '' : ' no'}" data-act="svc" data-id="${x.id}" aria-pressed="${B.s.includes(x.id)}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
+  <section class="step"><h2>¿Qué te haces?</h2>${shop.services.length > 1 ? '<p class="mut">Puedes elegir más de un servicio para la misma hora.</p>' : ''}${cats.length > 1 ? `<div class="chips cats">${["", ...cats].map(k => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${k === (B.k || "")}">${k || "Todos"}</button>`).join("")}</div>` : ""}<div class="svcs">${shop.services.filter(x => !B.k || tipo(x) === B.k).map(x => `<button class="svc${B.s.includes(x.id) || can([...B.s, x.id]) ? '' : ' no'}" data-act="svc" data-id="${x.id}" aria-pressed="${B.s.includes(x.id)}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
   ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip${b.photo ? ' ph' : ''}" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${pic(b.photo, 'face')}<span>${esc(b.name)}<small>${esc(b.bio) || 'Especialista'}</small></span></button>`).join('')}</div></section>
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
   <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}>${pintaUnas() ? tonos() : ''}<h2>Tus datos</h2><form data-act="book" id="fb"><div class="who">${avatar(U)}<span><b>${esc(U.name)}</b><small>${esc(fphone(U.phone))}</small></span><a href="#perfil">${U.guest ? 'Ver' : 'Editar'}</a></div>
@@ -260,7 +260,7 @@ const acts = {
   cat: b => { B.k = b.dataset.k; draw(); $(`[data-act=cat][data-k="${B.k}"]`)?.focus({ preventScroll: true }); },
   wk: b => work(shop.works.find(w => w.id === b.dataset.id)),
   svc: b => run(null, async () => {
-    const id = b.dataset.id, on = B.s.includes(id), ids = on ? B.s.filter(x => x !== id) : MAX === 1 ? [id] : [...B.s, id];
+    const id = b.dataset.id, on = B.s.includes(id), ids = on ? B.s.filter(x => x !== id) : [...B.s, id];
     if (ids.length > MAX) return toast(`Puedes elegir hasta ${MAX} servicios por hora.`, true);
     if (!on && ids.length > 1 && !can(ids)) {
       const x = shop.services.find(s => s.id === id);
@@ -293,7 +293,7 @@ const acts = {
   again: b => {
     const all = b.dataset.s.split(','), ok = all.filter(i => shop.services.some(s => s.id === i));
     if (!ok.length) return toast('Ese servicio ya no está disponible.', true);
-    pre = MAX > 1 && can(ok) ? ok : ok.slice(0, 1); if (pre.length < all.length) toast('No todos esos servicios se pueden reservar juntos ahora. Revisa lo que quedó elegido.', true);
+    pre = can(ok) ? ok : ok.slice(0, 1); if (pre.length < all.length) toast('No todos esos servicios se pueden reservar juntos ahora. Revisa lo que quedó elegido.', true);
     B = null; location.hash = 'reservar';
   },
   forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envía el salón.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
