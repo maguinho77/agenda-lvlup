@@ -40,6 +40,7 @@ class App:
         if r:
             for k in ('name', 'about', 'address', 'phone', 'instagram', 'color', 'accent', 'logo', 'stamps_on', 'stamps_need', 'reward', 'slot_step'):
                 if r.get(k) is not None: S['biz'][k] = r[k]
+            S['biz'].update(mp_on=bool(r.get('mp')), flow_on=bool(r.get('flow')), pay_local=r.get('pay_local', True), deposit=r.get('deposit') or 0)
             S['services'] = [{**x, 'active': True, 'sort': i} for i, x in enumerate(r['services'])]
             S['barbers'] = [{**x, 'active': True, 'sort': i, 'commission': 0, 'hours': r['hours']} for i, x in enumerate(r['barbers'])]
             S['works'] = r.get('works') or []; S['appts'] = []; S['blocks'] = []
