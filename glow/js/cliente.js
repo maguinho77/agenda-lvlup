@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, fan, tipo } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, fan, tipo, TONOS } from './util.js';
 import { fiesta } from './vivo.js';
 import { api, pay } from './api.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
@@ -18,7 +18,7 @@ export async function cliente(el, h, sh) {
   face(); await (v === 'reservar' ? reservar() : v === 'tarjeta' ? tarjeta() : v === 'perfil' ? perfil() : horas());
 }
 
-/* ───── Perfil dla clienta ───── */
+/* ───── Perfil de la clienta ───── */
 // U: el perfil de este salón. Con `guest`, el número ya tenía perfil en otro celular: puede reservar, pero no ver ni cambiar ese perfil
 let U = null, ph = '';
 const guestKey = () => 'guest-' + shop.slug, ini = u => esc(((u.first?.[0] || '') + (u.last?.[0] || '')).toUpperCase());
@@ -41,10 +41,10 @@ function welcome() {
 const askLink = () => shop.phone ? `<a class="btn alt wide" href="${wa(shop.phone, 'Hola, ya tengo un perfil y cambié de celular. ¿Me reenvían el link de mi tarjeta?')}" target="_blank" rel="noopener">Pedir mi link por WhatsApp</a>` : '<p class="note">Pide en el salón que te reenvíen tu link.</p>';
 function taken(v) {
   const d = v.phone.replace(/\D/g, ''), tel = d.length === 9 ? '56' + d : d.length === 8 ? '569' + d : d;
-  modal('Ese WhatsApp ya tiene perfil', `<p>${esc(fphone(tel))} ya está registrado en ${esc(shop.name)}. Por seguridad, no mostramos ese perfil en un celular nuevo.</p><p>Puedes reservar igual con ese número. Para recuperar ${shop.stamps_on ? 'tus sellos' : 'tu perfil'} aquí, abre el link que te envíal salón.</p>${askLink()}<div class="row" style="margin-top:10px"><button class="btn" data-act="go">Seguir y reservar</button><button class="btn txt" data-act="no">Corregir el número</button></div>`,
+  modal('Ese WhatsApp ya tiene perfil', `<p>${esc(fphone(tel))} ya está registrado en ${esc(shop.name)}. Por seguridad, no mostramos ese perfil en un celular nuevo.</p><p>Puedes reservar igual con ese número. Para recuperar ${shop.stamps_on ? 'tus sellos' : 'tu perfil'} aquí, abre el link que te envía el salón.</p>${askLink()}<div class="row" style="margin-top:10px"><button class="btn" data-act="go">Seguir y reservar</button><button class="btn txt" data-act="no">Corregir el número</button></div>`,
     { no: () => { closeModal(); $('#p3').focus(); }, go: () => { store.set(guestKey(), { first: v.first.trim(), last: v.last.trim(), name: (v.first.trim() + ' ' + v.last.trim()).replace(/\s+/g, ' '), phone: tel }); U = null; closeModal(); cliente(root, location.hash.slice(1), shop); } });
 }
-// ── Notificaciones dla clienta
+// ── Notificaciones de la clienta
 const pushKey = () => 'push-' + shop.slug, noti = () => store.get(pushKey());
 const notiBox = always => { const n = noti(); if (EMBED || !U || U.guest || (n && !always)) return ''; return `<section class="pane noti" id="nb"><h2>${n ? 'Notificaciones activadas' : 'Recibe avisos en este celular'}</h2>${n ? `<p>Te avisamos cuando tu hora esté confirmada${shop.stamps_on ? ', una hora antes de venir y cuando sumes un sello' : ' y una hora antes de venir'}.</p>${shop.promo_days || n.promo ? `<label class="chk"><input type="checkbox" data-act="npr" ${n.promo ? 'checked' : ''}><span>Recordarme mi próxima visita${shop.promo_days ? ` cada ${shop.promo_days} días` : ''}</span></label>` : ''}<button class="btn txt" data-act="noff" style="padding:0">Apagar notificaciones</button>` : `<p>Te contamos cuando tu hora esté confirmada${shop.stamps_on ? ', una hora antes de venir y cuando sumes un sello' : ' y una hora antes de venir'}, aunque la app esté cerrada.</p><button class="btn" data-act="non">${ico.bell} Activar notificaciones</button>`}</section>`; };
 const renoti = always => { const e = $('#nb'); if (e) e.outerHTML = notiBox(always) || ''; };
@@ -61,7 +61,7 @@ const notiActs = {
 function perfil() {
   ph = U.photo || '';
   const out = '<p style="margin-top:14px"><button class="btn txt" data-act="forget" style="padding:0">Cerrar mi perfil en este celular</button></p>';
-  if (U.guest) return V(`<section class="pane prof"><h2>${esc(U.name)}</h2><p>Reservas con el WhatsApp ${esc(fphone(U.phone))}, que ya tenía un perfil. Para ver y editar ese perfil en este celular, abre el link que te envíal salón.</p>${askLink()}${out}</section>`);
+  if (U.guest) return V(`<section class="pane prof"><h2>${esc(U.name)}</h2><p>Reservas con el WhatsApp ${esc(fphone(U.phone))}, que ya tenía un perfil. Para ver y editar ese perfil en este celular, abre el link que te envía el salón.</p>${askLink()}${out}</section>`);
   V(`<section class="pane prof"><h2>Tu perfil</h2><form data-act="psave">${fields(U)}${U.consent ? '' : consent()}<button class="btn wide" type="submit" style="margin-top:16px">Guardar cambios</button></form>${out}</section>${notiBox(true)}`);
 }
 const typed = () => ({ first: $('#p1').value, last: $('#p2').value }), repic = () => { $('#pf').outerHTML = photoBox(typed()); };
@@ -85,15 +85,27 @@ async function reservar() {
   if (B?.slug !== shop.slug) { B = { slug: shop.slug, s: null, b: null, d: null, m: null, days: {}, from: nowIn(shop.tz).d, n: 0, hrs: null, notes: '', ok: false }; }
   draw(); if (B.s) await loadDays(true);
 }
+// Fotos de trabajos: el servidor las guarda aparte y el celular las recuerda
+const wsrc = w => w.src || w.photo || `/app/${shop.slug}/${w.id}.img`;
+const gallery = () => shop.works?.length ? `<section class="step obras"><h2>Nuestros trabajos</h2><div>${shop.works.map(w => `<button data-act="wk" data-id="${w.id}" aria-label="Ver ${esc(w.caption) || 'foto de un trabajo'}"><img src="${esc(wsrc(w))}" alt="${esc(w.caption)}" loading="lazy" width="116" height="116"></button>`).join('')}</div></section>` : '';
+function work(w) {
+  const b = shop.barbers.find(b => b.id === w.barber_id);
+  modal(w.caption || 'Nuestros trabajos', `<img class="wbig" src="${esc(wsrc(w))}" alt="${esc(w.caption)}"><p style="margin:12px 0">${b ? 'Hecho por ' + esc(b.name) : ''}</p><button class="btn wide" data-act="go">${b ? 'Reservar con ' + esc(b.name) : 'Reservar hora'}</button>`,
+    { go: () => { closeModal(); if (b) { B.b = b.id; if (B.s && b.service_ids && !b.service_ids.includes(B.s)) B.s = null; B.d = B.m = null; B.days = {}; draw(); if (B.s) run(null, () => loadDays(true)); } $('.svcs').previousElementSibling.scrollIntoView({ behavior: 'smooth' }); } });
+}
+// Elegir el tono al reservar: queda escrito en la hora para que la especialista lo tenga listo
+const tonos = () => `<div class="tonos"><h2>¿Qué tono te tinca?</h2><p class="mut" id="tnn">${tonoTxt()}</p><div class="mano${B.tone ? ' pintada' : ''}" id="mano" style="--t:${tonoBg()}">${[0, 1, 2, 3, 4].map(i => `<i style="--i:${i}"></i>`).join('')}</div><div class="frascos" role="group" aria-label="Tonos">${TONOS.map(([n, c]) => `<button type="button" data-act="tn" data-k="${n}" aria-pressed="${B.tone === n}" aria-label="${n}"><i style="--t:${c === 'perla' ? 'var(--perla)' : `linear-gradient(${c},${c})`}"></i><small>${n}</small></button>`).join('')}</div></div>`;
+const tonoBg = () => { const c = TONOS.find(t => t[0] === B.tone)?.[1]; return !c ? 'none' : c === 'perla' ? 'var(--perla)' : `linear-gradient(${c},${c})`; };
+const tonoTxt = () => B.tone ? `${esc(B.tone)}. Se lo dejamos anotado a tu especialista.` : 'Es opcional. También puedes decidirlo allá.';
 const svc = () => shop.services.find(s => s.id === B.s);
 function draw() {
   const cats = [...new Set(shop.services.map(tipo))];
   const s = svc(), bs = s ? shop.barbers.filter(b => !b.service_ids || b.service_ids.includes(s.id)) : [];
-  V(`<div class="book"><div>
+  V(`<div class="book"><div>${gallery()}
   <section class="step"><h2>¿Qué te haces?</h2>${cats.length > 1 ? `<div class="chips cats">${["", ...cats].map(k => `<button class="chip" data-act="cat" data-k="${k}" aria-pressed="${k === (B.k || "")}">${k || "Todos"}</button>`).join("")}</div>` : ""}<div class="svcs">${shop.services.filter(x => !B.k || tipo(x) === B.k).map(x => `<button class="svc" data-act="svc" data-id="${x.id}" aria-pressed="${x.id === B.s}"><b>${esc(x.name)}</b><span class="big">${money(x.price)}</span><span>${durTxt(x.duration)}${x.description ? ', ' + esc(x.description[0].toLowerCase() + x.description.slice(1)) : ''}</span></button>`).join('')}</div></section>
   ${s ? `<section class="step" id="s2"><h2>¿Con quién?</h2><div class="chips"><button class="chip" data-act="bar" data-id="" aria-pressed="${!B.b}">Me da lo mismo<small>Más horas disponibles</small></button>${bs.map(b => `<button class="chip${b.photo ? ' ph' : ''}" data-act="bar" data-id="${b.id}" aria-pressed="${b.id === B.b}">${pic(b.photo, 'face')}<span>${esc(b.name)}<small>${esc(b.bio) || 'Especialista'}</small></span></button>`).join('')}</div></section>
   <section class="step" id="s3"><h2>¿Cuándo?</h2><div class="days" id="days"></div><div id="hrs"></div></section>
-  <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}><h2>Tus datos</h2><form data-act="book" id="fb"><div class="who">${avatar(U)}<span><b>${esc(U.name)}</b><small>${esc(fphone(U.phone))}</small></span><a href="#perfil">${U.guest ? 'Ver' : 'Editar'}</a></div>
+  <section class="step" id="s4" ${B.m == null ? 'hidden' : ''}>${tipo(s) === 'Uñas' ? tonos() : ''}<h2>Tus datos</h2><form data-act="book" id="fb"><div class="who">${avatar(U)}<span><b>${esc(U.name)}</b><small>${esc(fphone(U.phone))}</small></span><a href="#perfil">${U.guest ? 'Ver' : 'Editar'}</a></div>
     <label for="bo">Algo que debamos saber (opcional)</label><input id="bo" name="notes" data-in="me" maxlength="300" value="${esc(B.notes)}">
     ${shop.pay_local && online().length ? `<fieldset class="how"><legend>¿Cómo quieres pagar?</legend><label class="chk"><input type="radio" name="pay" value="local" checked><span>${shop.deposit ? `Abono de ${money(Math.min(shop.deposit, s.price))} ahora y el resto en el local` : 'En el local, el día de tu hora'}</span></label><label class="chk"><input type="radio" name="pay" value="now"><span>Todo ahora, con ${online().map(k => LOGO[k]).join(' o ')}</span></label></fieldset>` : ''}${U.guest || U.consent ? '' : `<label class="chk"><input type="checkbox" name="ok" data-act="ok" required ${B.ok ? 'checked' : ''}><span>Acepto que ${esc(shop.name)} guarde mi nombre y teléfono para gestionar mis horas${shop.stamps_on ? ' y mi tarjeta de sellos' : ''}.${EMBED ? '' : ' <a href="privacidad.html" target="_blank" rel="noopener">Ver privacidad</a>'}</span></label>`}
     <button class="btn wide" type="submit" style="margin-top:14px">Reservar hora</button></form></section>` : ''}</div>
@@ -200,7 +212,7 @@ async function manage(t) {
   const ok = a.status === 'confirmed';
   modal(ok ? 'Tu hora' : 'Reserva cerrada', `<div class="done">${ticket(a)}${ok ? calBtns(a) : ''}</div></div></div>${payBox(a)}${ok ? `${a.sure ? '<p class="note">Confirmaste que vienes. Te esperamos.</p>' : '<button class="btn gold wide" style="margin-bottom:10px" data-act="sure">Confirmo que voy</button>'}<div class="row"><button class="btn alt" data-act="mv">Cambiar día u hora</button><button class="btn txt" style="color:var(--bad)" data-act="cx">Cancelar hora</button></div>` : '<p>Esta reserva ya fue atendida o cancelada.</p>'}`, {
     sure: b => run(b, async () => { await api('ag_confirm', { p_token: t }); toast('Asistencia confirmada.'); await manage(t); }), ...payActs, ics: () => ics(a), mv: b => run(b, () => mover(a)),
-    cx: () => confirmBox('Cancelar hora', `Vas a liberar tu hora del ${fday(a.d)} a las ${hm(a.m)}.${a.paid_amount ? ` Pagaste ${money(a.paid_amount)}: la devolución la gestional salón, escríbeles.` : ''}`, 'Cancelar hora', async () => { await api('ag_cancel', { p_token: t }); toast('Hora cancelada.'); setTimeout(horas); })
+    cx: () => confirmBox('Cancelar hora', `Vas a liberar tu hora del ${fday(a.d)} a las ${hm(a.m)}.${a.paid_amount ? ` Pagaste ${money(a.paid_amount)}: la devolución la gestiona el salón, escríbeles.` : ''}`, 'Cancelar hora', async () => { await api('ag_cancel', { p_token: t }); toast('Hora cancelada.'); setTimeout(horas); })
   });
 }
 async function mover(a) {
@@ -227,7 +239,9 @@ async function tarjeta() {
 const acts = {
   bigqr: bigQr, ...payActs, ...notiActs, ics: () => ics(last),
   hrs: () => modal('Horario', `<ul class="list">${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = shop.hours.find(x => x.dow === w); return `<li><span>${DAYS[w]}</span><span class="r">${h ? hm(h.from) + ' a ' + hm(h.to) : 'Cerrado'}</span></li>`; }).join('')}</ul>`),
+  tn: b => { B.tone = B.tone === b.dataset.k ? '' : b.dataset.k; $$('.frascos button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === B.tone)); const m = $('#mano'); m.classList.remove('pintada'); void m.offsetWidth; m.style.setProperty('--t', tonoBg()); if (B.tone) m.classList.add('pintada'); $('#tnn').innerHTML = tonoTxt(); },
   cat: b => { B.k = b.dataset.k; draw(); $(`[data-act=cat][data-k="${B.k}"]`)?.focus({ preventScroll: true }); },
+  wk: b => work(shop.works.find(w => w.id === b.dataset.id)),
   svc: b => run(null, async () => { const first = !B.s; B.s = b.dataset.id; if (B.b && !shop.barbers.find(x => x.id === B.b && (!x.service_ids || x.service_ids.includes(B.s)))) B.b = null; B.n = 0; B.days = {}; B.d = B.m = null; draw(); if (first && innerWidth < 900) go('#s2'); await loadDays(); }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
   day: b => run(null, async () => { B.d = b.dataset.d; B.m = null; B.hrs = null; drawDays(); drawTk(); await loadHrs(); }),
@@ -239,7 +253,7 @@ const acts = {
   next: () => { if (B.m == null) return go('#s3'); const f = $('#fb'); if (!f.checkValidity()) { go('#s4'); return setTimeout(() => f.reportValidity(), 350); } f.requestSubmit(); },
   book: (btn, v) => run(btn, async () => {
     try {
-      const a = await api('ag_book', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: B.d, p_m: B.m, p_name: U.name, p_phone: U.phone, p_notes: v.notes, p_consent: true, p_card: getCard() });
+      const a = await api('ag_book', { p_slug: shop.slug, p_service: B.s, p_barber: B.b, p_d: B.d, p_m: B.m, p_name: U.name, p_phone: U.phone, p_notes: [B.tone && tipo(svc()) === 'Uñas' && 'Tono: ' + B.tone, v.notes].filter(Boolean).join('. ').slice(0, 300), p_consent: true, p_card: getCard() });
       if (a.card) store.set(cardKey(), a.card); store.set(apKey(), [...store.get(apKey(), []), a.token].slice(-30)); B = null; payNow = v.pay === 'now'; full = payNow; await booked(a);
     } catch (e) { if (/Elige otra/.test(e.message)) { B.m = null; await loadDays(true); $('#s4').hidden = true; go('#s3'); } throw e; }
   }),
@@ -252,6 +266,6 @@ const acts = {
   psave: (btn, v) => run(btn, async () => { await api('ag_profile_save', { p_card: getCard(), p_first: v.first, p_last: v.last, p_phone: v.phone, p_photo: ph, p_consent: true }); U = null; await cliente(root, 'perfil', shop); toast('Perfil guardado.'); }),
   man: b => run(b, () => manage(b.dataset.t)),
   again: b => { if (B) B.k = ''; if (!shop.services.some(s => s.id === b.dataset.s)) return toast('Ese servicio ya no está disponible.', true); B = null; location.hash = 'reservar'; setTimeout(() => $(`.svc[data-id="${CSS.escape(b.dataset.s)}"]`)?.click(), 80); },
-  forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envíal salón.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
+  forget: () => confirmBox('Cerrar mi perfil', 'Tu perfil, tus horas y tus sellos no se borran, pero dejarán de verse en este celular. Para volver a entrar necesitas el link que te envía el salón.', 'Cerrar mi perfil', async () => { if (noti()) { await turnOff(shop.slug).catch(() => { }); store.set(pushKey(), null); } [cardKey(), guestKey(), apKey(), 'me'].forEach(k => store.set(k, null)); U = B = null; setTimeout(() => { history.replaceState(null, '', '#reservar'); cliente(root, 'reservar', shop); }); }),
   inst: async () => { if (installEvt) { installEvt.prompt(); installEvt = null; return; } const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); modal('Guardar en la pantalla de inicio', ios ? '<p>En Safari, toca el botón Compartir y elige “Agregar a inicio”. La tarjeta quedará como una app más.</p>' : '<p>Abre el menú del navegador y elige “Agregar a la pantalla principal” o “Instalar app”.</p>'); }
 };

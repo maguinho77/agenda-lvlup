@@ -64,6 +64,7 @@ export async function copy(t) { try { await navigator.clipboard.writeText(t); to
 export function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }
 const I = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 export const ico = {
+  img: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-4 3 2 4-4 5 5"/></svg>', check: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
   bell: I('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9M10 20.500a2.200 2.200 0 0 0 4 0"/>'),
   user: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.500 3.800-7 8-7s7.200 2.500 8 7"/>'),
   x: I('<path d="M6 6l12 12M18 6 6 18"/>'), scissors: I('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>'),
@@ -79,8 +80,9 @@ const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); r
 // Sin salón se usan los colores de Level Glow: rosa pétalo y frambuesa
 export function theme(s) {
   document.documentElement.classList.toggle('bw', !s?.color);
-  const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#ff94bb', a = ok(s?.accent) ? s.accent : '#c90f63', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
-  Object.entries({ card: c, brass: a, oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
+  const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#f9cfdc', a = ok(s?.accent) ? s.accent : '#a63a6d', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
+  const claro = on(c) !== '#f3efe2'; // sobre colores oscuros el perlado casi no se nota, para que la letra se lea
+  Object.entries({ card: c, brass: a, pa: claro ? '#ecdcf6' : c, pb: claro ? '#ffe6da' : c, brillo: claro ? '#ffffffd9' : '#ffffff2e', oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
   $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 export const pic = (src, cls, alt = '') => /^data:image\/(webp|png|jpeg);base64,/.test(src || '') ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}">` : '';
@@ -111,7 +113,7 @@ export async function appIcon(src, color) {
   const W = r - l + 1, H = b - t + 1, f = Math.min(S * .76 / Math.max(W, H), S * .9 / Math.hypot(W, H));
   y.drawImage(a, l, t, W, H, (S - W * f) / 2, (S - H * f) / 2, W * f, H * f); return o.toDataURL('image/png');
 }
-// La tarjeta wallet de fidelización: la misma en el celular dla clienta y en el panel
+// La tarjeta wallet de fidelización: la misma en el celular de la clienta y en el panel
 export function walletCard(c, shop) {
   const need = shop.stamps_need, n = Math.min(c.stamps, need), full = c.stamps >= need;
   return `<div class="card">
@@ -120,9 +122,10 @@ export function walletCard(c, shop) {
   <div class="cfoot"><div><div class="who">${esc(c.name)}</div><div class="id">${esc(c.code)}</div><small>Premio: ${esc(shop.reward)}</small></div><button class="qrb" data-act="bigqr" data-q="${esc(c.token)}" aria-label="Agrandar código QR">${qr(c.token)}</button></div>
   ${full ? `<div class="reward">¡Tarjeta completa! Tienes ${esc(shop.reward.toLowerCase())} para canjear.</div>` : ''}</div>`;
 }
-// El abanico de tonos que toda manicurista tiene a mano: adorna la cabecera
-const TONOS = ['#ffe3ec', '#ffc04d', '#ff7a59', '#f0327f', '#c90f63', '#7d1a6b', '#a56be0'];
-export const fan = `<svg class="fan" viewBox="0 0 300 190" aria-hidden="true">${TONOS.map((c, i) => `<g transform="rotate(${-66 + i * 22} 150 186)"><path d="M150 186V98" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M133 92C130 58 138 22 150 14c12 8 20 44 17 78 0 14-34 14-34 0Z" fill="${c}"/><path d="M141 78c-2-22 1-38 6-47" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3.500" stroke-linecap="round"/></g>`).join('')}<circle cx="150" cy="186" r="11" fill="#fff"/></svg>`;
+// Uñas perladas: adornan la cabecera
+export const fan = `<div class="fan" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i style="--i:${i}"></i>`).join('')}</div>`;
+// Tonos de esmalte para elegir al reservar
+export const TONOS = [['Leche rosada', '#f7dfe3'], ['Ballet', '#f3bccb'], ['Rosa chicle', '#f48fb5'], ['Frambuesa', '#c2255f'], ['Cereza', '#a3122f'], ['Vino', '#5c1430'], ['Nude', '#dcae95'], ['Caramelo', '#b57450'], ['Lavanda', '#c8b5ea'], ['Cielo', '#aecbec'], ['Menta', '#b5dccb'], ['Mantequilla', '#f6e3a1'], ['Negro', '#241a20'], ['Perla', 'perla']];
 // Agrupa los servicios por su nombre, sin pedirle nada extra al salón
 const TIPOS = [['Pestañas', /pesta|lash/i], ['Cejas', /ceja|brow/i], ['Uñas', /uñ|manicur|pedicur|esmalt|kapping|acr[ií]l|soft ?gel|polygel|nail/i], ['Cabello', /corte|cabello|pelo|brushing|peinado|tint|color|balayage|mecha|visos|alisado|keratina|botox capilar|hidrataci|ondas/i], ['Maquillaje', /maquilla/i], ['Rostro y cuerpo', /facial|limpieza|depila|masaj|cera|spa/i]];
 export const tipo = s => (TIPOS.find(([, r]) => r.test(s.name)) || ['Otros'])[0];

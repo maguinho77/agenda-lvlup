@@ -26,7 +26,7 @@ export default {
     }
     let s, ok = true; try { s = await rpc(env, 'ag_shop', slug); } catch { ok = false; }
     if (ok && !s) return no();
-    const name = s?.name || (glow ? 'Mi salón' : 'Mi barbería'), url = base + '/?b=' + slug, color = s?.color || (glow ? '#ff94bb' : '#101113');
+    const name = s?.name || (glow ? 'Mi salón' : 'Mi barbería'), url = base + '/?b=' + slug, color = s?.color || (glow ? '#f9cfdc' : '#101113');
     const icons = s?.icon_v ? ['any', 'maskable'].map(purpose => ({ src: `${base}/app/${slug}/${s.icon_v}.png`, sizes: '192x192', type: 'image/png', purpose })) : own(base);
     // En iPhone va sin dirección de inicio: así el ícono abre la página desde donde se guardó, que lleva el perfil del cliente
     const from = new URL(req.url).searchParams.has('ios') ? {} : { id: url, start_url: url, scope: base + '/' };

@@ -24,10 +24,16 @@ addEventListener('hashchange', entra); entra();
 // Lluvia de pétalos cuando la hora queda reservada
 export function fiesta() {
   if (calma()) return; const c = document.createElement('div'); c.className = 'petalos'; document.body.append(c);
-  const T = ['#ff5c9a', '#c90f63', '#ffc2d8', '#ff8a5c', '#b77be0'], r = (a, b) => a + Math.random() * (b - a);
+  const T = ['#f3bccb', '#a63a6d', '#fbe1e8', '#ffd9c7', '#cdbdf0'], r = (a, b) => a + Math.random() * (b - a);
   const l = Array.from({ length: 36 }, (_, i) => {
     const p = document.createElement('i'), z = r(9, 18); p.style.cssText = `left:${r(0, 100)}%;width:${z}px;height:${z * 1.4}px;background:${T[i % 5]}`; c.append(p);
     return p.animate([{ transform: 'translate(0,-40px) rotate(0)', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: `translate(${r(-90, 90)}px,${innerHeight + 40}px) rotate(${r(-540, 540)}deg)`, opacity: 0 }], { duration: r(1500, 2800), delay: r(0, 450), easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'both' }).finished;
   });
   Promise.allSettled(l).then(() => c.remove());
 }
+// Brillo perlado: se corre un poco al deslizar, al mover el mouse o al inclinar el celular
+let luz = 30, meta = 30, corre = 0; const paso = () => { luz += (meta - luz) * .09; document.documentElement.style.setProperty('--luz', luz.toFixed(2) + '%'); corre = Math.abs(meta - luz) > .1 ? requestAnimationFrame(paso) : 0; };
+const va = v => { if (calma()) return; meta = Math.max(0, Math.min(100, v)); corre ||= requestAnimationFrame(paso); };
+addEventListener('scroll', () => va(30 + scrollY / 6), { passive: true });
+addEventListener('pointermove', e => e.pointerType === 'mouse' && va(e.clientX / innerWidth * 100), { passive: true });
+addEventListener('deviceorientation', e => e.gamma != null && va(50 + e.gamma * 1.3));
