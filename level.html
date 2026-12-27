@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level App, reservas en línea para tu negocio</title>
+<meta name="description" content="Tus clientes reservan solos, reciben un recordatorio y juntan sellos. Level Cutz para barberías y Level Glow para salones de belleza.">
+<meta property="og:title" content="Level App, reservas en línea"><meta property="og:description" content="Tus clientes reservan solos. Tú te dedicas a atender."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/img/level/portada.jpg">
+<meta name="theme-color" content="#ffffff"><link rel="icon" type="image/svg+xml" href="img/level/icono.svg">
+<style>
+@font-face{font-family:Inter;src:url(fonts/texto.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Italiana;src:url(glow/fonts/titulos.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;src:url(glow/fonts/letra.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#101113;--mut:#5a5d64;--ice:#a9d4ff;--line:#dfe2e7;color-scheme:light}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font:400 17px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2{font-weight:680;letter-spacing:-.05em;text-wrap:balance}.in{width:min(1180px,100% - 44px);margin:0 auto}:focus-visible{outline:3px solid #2b7fd6;outline-offset:3px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:600 17px Inter,sans-serif;letter-spacing:-.015em;text-decoration:none;cursor:pointer}.bt.s{background:none;color:inherit}
+.hd{position:absolute;z-index:3;left:0;right:0;top:0;padding:22px 0}.hd .in{display:flex;justify-content:space-between;align-items:center}.hd img{height:32px;display:block}.hd a{font-weight:600;letter-spacing:-.015em;text-underline-offset:4px}
+/* Escena: los mismos bloques del logo son agenda, sellos y ventas según avanzas */
+#st{height:420svh}.fx{position:sticky;top:0;height:100svh;overflow:hidden}.fx .in{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:64px;align-items:center;padding-top:70px}
+.tx{display:grid}.tx>div{grid-area:1/1;align-self:center;opacity:0;visibility:hidden}.tx h1{font-size:clamp(46px,6vw,86px);line-height:.98}.tx h2{font-size:clamp(38px,4.6vw,66px);line-height:1}.tx p{color:var(--mut);font-size:clamp(17px,1.5vw,21px);line-height:1.42;max-width:34ch;margin-top:20px;letter-spacing:-.01em}.rw{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+#es{position:relative;width:min(100%,72svh);aspect-ratio:1;justify-self:end;font-size:calc(min(560px,72svh)/100)}#es>*{position:absolute}
+.b{background:var(--ink)}.q{font-size:1em;overflow:hidden;color:#fff;border:0;padding:0;font-family:inherit;text-align:left;letter-spacing:-.03em}.q>span{position:absolute;inset:0;opacity:0;display:flex}
+.q .h{flex-direction:column;justify-content:flex-end;padding:8%}.q .h b{font-size:5em;line-height:1.1;font-weight:600}.q .h i{font:400 3.1em/1.25 Inter,sans-serif;letter-spacing:0;opacity:.72}
+.q .l{align-items:center;gap:4%;padding:0 5%;font-size:4.2em}.q .l b{font-weight:600;flex:0 0 18%}.q .l i{font-style:normal;flex:1}.q .l u{text-decoration:none;opacity:.65;font-size:.86em}
+.q .s{align-items:center;justify-content:center}.q .s svg{width:44%;stroke:#101113;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.q.free{cursor:pointer}.q.free .h b{color:var(--ink)}.q.free .h i{color:var(--ink);opacity:1}
+.cx{opacity:0;pointer-events:none}.cx.o{border:.5em dashed #ffffff66;border-radius:50%;font-size:1em}.cx.w{color:#fff;font-size:4.6em;font-weight:600;letter-spacing:-.03em;line-height:1.1}.cx.w small{display:block;font-size:.62em;font-weight:400;letter-spacing:0;opacity:.7;margin-top:.3em}.cx.d{font-size:3.4em;color:var(--mut);text-align:center}.cx.t{font-size:7em;font-weight:680;letter-spacing:-.05em;line-height:1}.cx.t small{display:block;font:400 .42em/1.3 Inter;letter-spacing:0;color:var(--mut)}
+#av{left:50%;bottom:-4%;transform:translate(-50%,20px);background:#fff;border:1px solid var(--line);box-shadow:0 14px 34px -14px #1011134d;padding:12px 18px;font-size:16px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;opacity:0;transition:.35s;pointer-events:none}#av.on{opacity:1;transform:translate(-50%,0)}
+/* Dos puertas */
+.do{display:grid;grid-template-columns:1fr 1fr}.do article{position:relative;overflow:hidden;min-height:860px;padding:76px clamp(24px,5vw,76px) 0;display:flex;flex-direction:column;align-items:flex-start}
+.do h2{font-size:clamp(36px,4vw,58px);line-height:1.02;margin-top:26px}.do p{margin-top:16px;font-size:18px;max-width:34ch}.do .ph{align-self:center;width:min(330px,82%);margin-top:52px;border:9px solid #26272b;border-bottom:0;border-radius:46px 46px 0 0;overflow:hidden;height:440px;flex:none;transition:transform .5s cubic-bezier(.2,.8,.3,1);transform:translateY(26px)}.do article:hover .ph{transform:none}.do .ph img{width:100%;height:auto;display:block}
+.cu{background:var(--ink);color:#fff}.cu p{color:#b9bbc0}.cu .lg{height:92px;filter:brightness(0) invert(1)}.cu .bt{background:#fff;color:var(--ink);border-color:#fff}.cu .bt.s{background:none;color:#fff;border-color:#ffffff80}
+.gl{background:linear-gradient(#fdf3f04d,#fdf3f04d),url(glow/img/ceramica.webp) 50% 0/420px;color:#33211f;font-family:Jost,sans-serif}.gl .lg{font:400 58px/92px Italiana,serif}.gl h2{font:400 clamp(42px,4.6vw,68px)/1.04 Italiana,serif;letter-spacing:-.01em}.gl p{color:#54403c;font-size:20px}.gl .bt{font-family:Jost,sans-serif;font-size:19px;font-weight:500;background:#8c4a52;border-color:#8c4a52;border-radius:99px;letter-spacing:0}.gl .bt.s{background:#fffdfcd9;color:#33211f;border-color:#33211f40}.gl .ph{border-color:#2a1b1a}
+/* Pedir demostración */
+.pe{padding:120px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:72px;align-items:start}.pe h2{font-size:clamp(38px,4.6vw,64px);line-height:1}.pe .p{color:var(--mut);font-size:19px;max-width:40ch;margin-top:20px}
+form label{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}form label:first-child{margin-top:0}form input:not([type=checkbox]),select{width:100%;min-height:52px;border:1.500px solid #8b8f97;background:#fff;padding:0 14px;font:400 17px Inter,sans-serif;color:var(--ink);border-radius:0;appearance:none}.ck{display:flex!important;gap:12px;font-weight:400!important;line-height:1.4}.ck input{width:22px;height:22px;flex:none;accent-color:var(--ink)}form .bt{width:100%;margin-top:22px}#ms{margin-top:14px;font-weight:600}
+.ft{border-top:1px solid var(--line);padding:26px 0 44px;display:flex;gap:22px;flex-wrap:wrap;color:var(--mut);font-size:15px}.ft span{margin-right:auto}
+@media(max-width:860px){.fx .in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:22px;padding:84px 0 30px;align-items:start}.tx>div{align-self:start}.tx p{margin-top:12px}.rw{margin-top:18px}.rw .bt{min-height:48px;padding:0 18px;font-size:16px}#es{justify-self:center;align-self:center;width:min(100%,46svh);font-size:calc(min(100vw - 44px,46svh)/100)}#av{font-size:15px;bottom:-6%}
+ .do{grid-template-columns:1fr}.do article{min-height:0;padding-top:60px}.pe{grid-template-columns:1fr;gap:40px;padding:80px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.do .ph,#av{transition:none}}
+</style></head><body>
+<header class="hd"><div class="in"><a href="#st" aria-label="Level App, inicio"><img src="img/level/nombre.png" alt="Level App" width="130" height="32"></a><a href="#pedir">Pedir demo</a></div></header>
+<main><section id="st"><div class="fx"><div class="in">
+<div class="tx"><div><h1>Tus clientes reservan solos.</h1><p>La agenda en línea para negocios que atienden con hora.</p><div class="rw"><a class="bt" href="#pedir">Pedir demo</a><a class="bt s" href="#ver">Ver ejemplos</a></div></div>
+<div><h2>Cada hora, en su lugar.</h2><p>Eligen servicio y horario desde un link. Tú recibes el aviso y ellos un recordatorio una hora antes.</p></div>
+<div><h2>Cada visita, un sello.</h2><p>Tus clientes juntan sellos en su celular y ganan el premio que tú decidas.</p></div>
+<div><h2>Cada día, a la vista.</h2><p>Mira tus ventas, tus servicios más pedidos y la comisión de tu equipo.</p></div></div>
+<div id="es"></div></div></div></section>
+<section class="do" id="ver"><article class="cu"><img class="lg" src="img/level-cutz.svg" alt="Level Cutz"><h2>Tu barbería, sin contestar mensajes.</h2><p>Tus clientes eligen barbero y hora. Tú ves la agenda de todo el equipo.</p><div class="rw"><a class="bt" href="./?demo">Probar la demo</a><a class="bt s" href="barberias.html">Conocer más</a></div><div class="ph"><img src="img/level/cutz.webp" alt="Elegir barbero, día y hora en Level Cutz" loading="lazy" width="520" height="1125"></div></article>
+<article class="gl"><div class="lg">Level Glow</div><h2>Tu salón, con hora y sin mensajes.</h2><p>Tus clientas combinan servicios, eligen su tono y reservan a cualquier hora.</p><div class="rw"><a class="bt" href="glow/?demo=nailspot">Probar la demo</a><a class="bt s" href="glow/salones.html">Conocer más</a></div><div class="ph"><img src="img/level/glow.webp" alt="Elegir varios servicios en Level Glow" loading="lazy" width="520" height="1125"></div></article></section>
+<section class="in pe" id="pedir"><div><h2>Pruébala con tu negocio.</h2><p class="p">Déjanos tus datos y te escribimos por WhatsApp. La configuramos con tu nombre, tus servicios y tus precios.</p><p class="p">Hoy funciona para barberías y salones de belleza. Si atiendes con hora en otro rubro, cuéntanos cuál y te avisamos cuando esté listo.</p></div>
+<div><form id="f"><label for="n">Tu nombre</label><input id="n" name="name" autocomplete="name" required minlength="2" maxlength="60"><label for="s">Tu negocio</label><input id="s" name="shop" autocomplete="organization" required minlength="2" maxlength="60"><label for="r">Rubro</label><select id="r" name="rubro"><option>Barbería</option><option>Salón de belleza o uñas</option><option>Salud</option><option>Restaurante</option><option>Otro</option></select><label for="p">WhatsApp</label><input id="p" name="phone" type="tel" autocomplete="tel" placeholder="9 1234 5678" required><label class="ck"><input type="checkbox" required><span>Acepto que me contacten por WhatsApp. <a href="privacidad.html">Ver privacidad</a></span></label><button class="bt" type="submit">Pedir demo</button></form><p id="ms" role="status"></p></div></section></main>
+<footer class="in ft"><span>Level App, reservas en línea</span><a href="https://instagram.com/levelapp.cl">Instagram</a><a href="privacidad.html">Privacidad</a></footer>
+<script src="js/config.js"></script>
+<script type="module">
+import { api } from './js/api.js';
+const $ = q => document.querySelector(q), es = $('#es'), cl = x => Math.max(0, Math.min(1, x)), io = x => (x = cl(x), x * x * (3 - 2 * x)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D = [['10:00', 'Matías', 'Corte', 62, 'Lun'], ['11:00', 'Antonia', 'Kapping gel', 48, 'Mar'], ['11:30', 'Diego', 'Barba', 70, 'Mié'], ['12:00', 'Carla', 'Francesa', 58, 'Jue'], ['12:30', 'Nicolás', 'Corte + barba', 84, 'Vie'], ['13:00', 'Josefa', 'Lifting', 97, 'Sáb']];
+const mk = (c, h = '', t = 'div') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; es.append(e); return e; };
+const L = [mk('b'), mk('b')], q = D.map(([h, n, s]) => mk('q', `<span class="h"><b>${h}</b><i>${n}</i></span><span class="l"><b>${h}</b><i>${n}</i><u>${s}</u></span><span class="s"><svg viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg></span><span></span>`, 'button'));
+q.forEach((e, i) => { e.type = 'button'; e.tabIndex = -1; e.setAttribute('aria-label', `${D[i][0]}, ${D[i][1]}`); });
+// Posiciones [x, y, ancho, alto] en % para: logo, agenda, sellos y ventas
+const LL = [[[0, 0, 28.6, 100], [0, 0, 1.2, 97], [0, 17, 51, 66], [0, 6, 1, 82]], [[0, 71.5, 100, 28.5], [0, 96, 100, 1.2], [49, 17, 51, 66], [0, 87.2, 100, 1]]];
+const LG = [[33, 47.7], [56.9, 24], [56.9, 47.7], [80.7, 0], [80.7, 24], [80.7, 47.7]].map(([x, y]) => [x, y, 19.3, 19.3]);
+const QL = i => [LG[i], [6, 2 + i * 15.6, 94, 13], [7 + (i % 5) * 17.8, i < 5 ? 45 : 62.500, 14.6, 14.6], [5 + i * 16, 87 - D[i][3] * .72, 12, D[i][3] * .72]];
+const cx = [[0, 1, 2, 3].map(k => { const e = mk('cx o'), x = 7 + (k + 1) * 17.8; e.style.cssText = `left:${x}%;top:62.500%;width:14.6%;height:14.6%;border-width:2px`; return [2, e]; }), [[2, mk('cx w', '6 de 10<small>Te faltan 4 para tu premio</small>')], [3, mk('cx t', '$419.000<small>Ventas de la semana, ejemplo</small>')]], D.map((d, i) => { const e = mk('cx d', d[4]); e.style.cssText = `left:${5 + i * 16}%;width:12%;top:90%`; return [3, e]; })].flat();
+cx[4][1].style.cssText = 'left:7%;top:23%'; cx[5][1].style.cssText = 'left:4%;top:2%';
+const tx = [...document.querySelectorAll('.tx>div')], ink = [16, 17, 19], ice = [169, 212, 255], bk = q.map(() => 0);
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`;
+let av, free = 0; const aviso = i => { const e = $('#av'); e.textContent = `Nueva reserva: ${D[i][1]}, ${D[i][0]}`; e.classList.add('on'); clearTimeout(av); av = setTimeout(() => e.classList.remove('on'), 1700); };
+mk('', '', 'div').id = 'av'; $('#av').setAttribute('role', 'status');
+const wrap = $('#st'); let P = 0;
+function draw() {
+  const r = wrap.getBoundingClientRect(), s = cl(-r.top / (r.height - innerHeight)) * 3, k = Math.min(2, Math.floor(s)); P = calm ? Math.round(s) : k + io((s - k - .3) / .4);
+  const a = Math.min(2, Math.floor(P)), t = P - a, w = n => cl(1 - Math.abs(P - n) * 2);
+  const put = (e, A, d = 0) => { const u = io(cl(t * 1.3 - d)); [['left', 0], ['top', 1], ['width', 2], ['height', 3]].forEach(([p, i]) => e.style[p] = A[a][i] + (A[a + 1][i] - A[a][i]) * u + '%'); return [a + u, A[a][2] + (A[a + 1][2] - A[a][2]) * u, A[a][3] + (A[a + 1][3] - A[a][3]) * u]; };
+  L.forEach((e, i) => put(e, LL[i]));
+  q.forEach((e, i) => {
+    const [u, bw, bh] = put(e, QL(i), i * .05), v = n => cl(1 - Math.abs(u - n)), o = Math.max(bk[i], cl(P * 5)), st = v(2), hot = i === 5 ? v(3) : 0;
+    e.style.borderRadius = st * Math.min(bw, bh) / 2 + 'em'; e.style.background = o < 1 && !P ? mix([238, 246, 255], ink, o) : mix(ink, ice, Math.max(st, hot)); e.style.boxShadow = o < 1 ? 'inset 0 0 0 2px #101113' : 'none';
+    e.classList.toggle('free', o < .5 && P < .1); e.tabIndex = o < .5 && P < .1 ? 0 : -1; const c = e.children; c[0].style.opacity = w(0); c[1].style.opacity = w(1); c[2].style.opacity = w(2);
+    c[0].lastChild.textContent = o < .5 ? 'Libre' : D[i][1];
+  });
+  if (P > .1) $('#av').classList.remove('on');
+  cx.forEach(([n, e]) => e.style.opacity = w(n)); tx.forEach((e, n) => { const o = w(n); e.style.opacity = o; e.style.visibility = o > .02 ? 'visible' : 'hidden'; e.style.transform = `translateY(${(n - P) * 60}px)`; });
+}
+function book(i, avisa = true) { if (bk[i]) return; const t0 = performance.now(); bk[i] = .001; const f = t => { bk[i] = calm ? 1 : cl((t - t0) / 380) || .001; draw(); if (bk[i] < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); if (avisa) aviso(i); if (!calm) q[i].animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
+q.forEach((e, i) => e.onclick = () => { if (P < .1) book(i); });
+// Al llegar se llenan cuatro horas; las dos últimas quedan libres para tocarlas
+[0, 2, 1, 3].forEach((i, n) => setTimeout(() => { if (P < .1) book(i); else bk[i] = 1; }, calm ? 0 : 900 + n * 1150));
+let tk; const go = () => { tk ||= requestAnimationFrame(() => { tk = 0; draw(); }); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); draw();
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const b = e.target.querySelector('.bt'), v = Object.fromEntries(new FormData(e.target)), m = $('#ms'); b.disabled = true; m.textContent = 'Enviando…';
+  try { await api('ag_lead', { p_name: v.name, p_shop: v.shop, p_phone: v.phone, p_note: `${v.rubro}, desde Level App`, p_consent: true }); e.target.hidden = true; m.textContent = `Listo, ${v.name.trim().split(' ')[0]}. Te escribiremos por WhatsApp para coordinar.`; }
+  catch (x) { m.textContent = x.message || 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; b.disabled = false; }
+};
+</script></body></html>
