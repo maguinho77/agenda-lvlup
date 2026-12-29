@@ -26,7 +26,7 @@ async function token() {
   return ses.at;
 }
 // Funciones públicas: no necesitan sesión
-const PUB = /^ag_(shop|days|slots|book|join|my|appt|cancel|move|confirm|wait|lead|profile|profile_create|profile_save|push_key|push_client|push_off)$/;
+const PUB = /^ag_(shop|days|slots|book|join|my|appt|cancel|move|confirm|wait|lead|profile|profile_create|profile_save|push_key|push_client|push_off|review_save|reviews_all|gift_buy|gift)$/;
 export const api = async (fn, args = {}) => DEMO ? demo(fn, args) : call('/rest/v1/rpc/' + fn, args, PUB.test(fn) ? null : await token());
 // Pagos en línea: la función del servidor habla con Mercado Pago y Flow
 export async function pay(body, withUser) {
