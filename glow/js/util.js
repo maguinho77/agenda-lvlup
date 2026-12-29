@@ -86,6 +86,7 @@ export function theme(s) {
   document.documentElement.classList.toggle('bw', !s?.color); document.documentElement.classList.toggle('ceramica', s?.color === CERAMICA[0] && s?.accent === CERAMICA[1]);
   const ok = h => /^#[0-9a-f]{6}$/i.test(h || ''), c = ok(s?.color) ? s.color : '#f9cfdc', a = ok(s?.accent) ? s.accent : '#a63a6d', best = (l, bg, d) => l.find(h => con(h, bg) >= 4.5) || d, L = best([c, a], '#eef0ec', '#12211c'), K = best([a, c], '#13211c', '#e9efe9');
   const claro = on(c) !== '#f3efe2'; // sobre colores oscuros el perlado casi no se nota, para que la letra se lea
+  document.documentElement.classList.toggle('oscuro', !claro);
   Object.entries({ card: c, brass: a, pa: claro ? '#ecdcf6' : c, pb: claro ? '#ffe6da' : c, brillo: claro ? '#ffffffd9' : '#ffffff2e', oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
   $('meta[name=theme-color]')?.setAttribute('content', c);
 }
