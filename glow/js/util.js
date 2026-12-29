@@ -88,6 +88,8 @@ export function theme(s) {
   Object.entries({ card: c, brass: a, pa: claro ? '#ecdcf6' : c, pb: claro ? '#ffe6da' : c, brillo: claro ? '#ffffffd9' : '#ffffff2e', oncard: on(c), onbrass: on(a), namec: con(c, a) >= 3 ? a : on(c), tint: best([c, a], '#f3efe2', '#12211c'), accl: L, onaccl: on(L), accd: K, onaccd: on(K) }).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
   $('meta[name=theme-color]')?.setAttribute('content', c);
 }
+// Banner de portada: la foto del local, el de Level o ninguno
+export const coverSrc = s => s.cover_v === '-' ? '' : s.cover || (s.cover_v ? `/app/${s.slug}/c-${s.cover_v}.img` : 'img/banner.webp');
 export const pic = (src, cls, alt = '') => /^data:image\/(webp|png|jpeg);base64,/.test(src || '') ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}">` : '';
 // Achica una imagen en el navegador hasta que quepa en `max` caracteres
 export async function shrink(file, size, max, square) {

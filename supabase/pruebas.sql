@@ -189,6 +189,13 @@ reset role; set role anon; select pg_temp.fails($$select * from ag_works$$,'perm
 select pg_temp.ok(jsonb_array_length(ag_shop('el-filo')->'works')=12 and ag_shop('el-filo')->'works'->0->'photo' is null,'el cliente ve la lista sin cargar las imágenes');
 select pg_temp.ok(ag_work_photo('el-filo',pg_temp.g('w1')::uuid) like 'data:image%' and ag_work_photo('otra',pg_temp.g('w1')::uuid) is null,'cada foto se entrega solo en su negocio');
 reset role; set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_work_delete(pg_temp.g('w1')::uuid); select pg_temp.ok(jsonb_array_length(ag_work_list(pg_temp.g('z')::uuid))=11,'quitar foto');
+-- Banner
+select pg_temp.ok(ag_shop('el-filo')->>'cover_v'='','sin foto propia se usa el banner de Level'); select ag_save_cover(pg_temp.g('z')::uuid,'data:image/webp;base64,AAAA');
+select pg_temp.ok(length(ag_shop('el-filo')->>'cover_v')=8 and ag_cover('el-filo') like 'data:image%' and ag_cover('otra') is null,'cada banner se entrega solo en su negocio');
+select pg_temp.fails($$select ag_save_cover(pg_temp.g('z')::uuid,'data:image/svg+xml;base64,AAAA')$$,'JPG o PNG');
+select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_save_cover(pg_temp.g('z')::uuid,'-')$$,'No tienes acceso');
+reset role; set role anon; select pg_temp.fails($$select * from ag_covers$$,'permission denied'); select pg_temp.fails($$select ag_save_cover(pg_temp.g('z')::uuid,'-')$$,'permission denied');
+reset role; set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_save_cover(pg_temp.g('z')::uuid,'-'); select pg_temp.ok(ag_cover('el-filo') is null and ag_shop('el-filo')->>'cover_v'='-','se puede quitar el banner');
 -- Traspaso
 select pg_temp.como('00000000-0000-0000-0000-000000000002'); select pg_temp.fails($$select ag_transfer((select x::uuid from v where k='z2'))$$,'Solo el administrador');
 select pg_temp.como('00000000-0000-0000-0000-000000000001'); insert into v select 't0',ag_transfer(pg_temp.g('z')::uuid); insert into v select 't',ag_transfer(pg_temp.g('z')::uuid);

@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, CERAMICA, pic, shrink, appIcon, inicialesIcon } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, unhm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, qr, toast, run, modal, closeModal, confirmBox, bind, copy, download, ico, walletCard, bigQr, theme, CERAMICA, pic, shrink, appIcon, inicialesIcon, coverSrc } from './util.js';
 import { api, auth, pay } from './api.js';
 import { homeApp, instalar, instalada } from './inicio.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
@@ -16,7 +16,7 @@ let desdeIcono = new URLSearchParams(location.search).has('panel');
 export async function panel(el, h, slug) {
   const [vw, sub] = h.slice(6).split('-');
   // Entre secciones de Ajustes no hace falta volver a cargar todo
-  if (el === root && P && vw === 'ajustes' && view === 'ajustes' && $('#v') && auth.in()) { tab = sub || null; return ajustes(); }
+  if (el === root && P && vw === 'ajustes' && view === 'ajustes' && root.querySelector('.pn') && auth.in()) { tab = sub || null; return ajustes(); }
   root = el; stopCam(); clearInterval(timer); clearInterval(newsTimer); document.title = 'Mi panel';
   if (h === 'crear') return auth.in() && !DEMO ? useCode() : signup();
   if (!DEMO && h === 'clave') return forgot();
@@ -245,11 +245,12 @@ function ajustes() {
   V(`<div class="hd sb"><a class="x" href="#panel-${guiding ? 'guia' : 'ajustes'}" aria-label="Volver">${ico.l}</a><h1>${t[0]}</h1></div>${t[1]()}${guiding ? `<div class="gnext"><span>Paso ${GUIDE.findIndex(g => g[0] === tab) + 1} de ${GUIDE.length}</span><button class="btn up brinca" data-act="gok" data-k="${tab}" aria-label="¡UP! Guardar y seguir">¡UP!</button></div>` : ''}`);
   if (tab === 'fotos') run(null, async () => { works = await api('ag_work_list', biz()); drawWorks(); });
 }
-const GROUPS = [['Lo que ven tus clientas', ['local', 'marca', 'serv', 'equipo', 'fotos']], ['Cómo funciona', ['reglas', 'pago', 'tarj', 'avisos']], ['Compartir y cuenta', ['link', 'cuenta']]];
+const GROUPS = [['Lo que ven tus clientas', ['local', 'marca', 'banner', 'serv', 'equipo', 'fotos']], ['Cómo funciona', ['reglas', 'pago', 'tarj', 'avisos']], ['Compartir y cuenta', ['link', 'cuenta']]];
 const sections = () => {
   const on = P.barbers.filter(b => b.active), n = P.services.filter(s => s.active).length, gw = [P.mp_on && 'Mercado Pago', P.flow_on && 'Flow'].filter(Boolean);
   return {
     local: ['Datos del negocio', local, 'gear', !P.phone ? '<em>Falta tu WhatsApp</em>' : !P.address ? '<em>Falta tu dirección</em>' : 'Nombre, dirección y contacto'], marca: ['Logo y colores', marca, 'card', P.logo ? 'Con tu logo' : '<em>Falta tu logo</em>'],
+    banner: ['Banner de portada', banner, 'img', P.cover_v === '-' ? 'Sin banner' : P.cover_v ? 'Con tu foto' : 'Con la imagen de Level. Sube la tuya'],
     serv: ['Servicios y precios', serv, 'scissors', n ? plural(n, 'servicio', 'servicios') : '<em>Agrega el primero</em>'], equipo: ['Equipo y horarios', equipo, 'people', on.length ? esc(on.map(b => b.name).slice(0, 4).join(', ')) + (on.length > 4 ? ` y ${on.length - 4} más` : '') : '<em>Agrega a alguien</em>'],
     fotos: ['Fotos de trabajos', fotos, 'img', 'Muestra lo que haces antes de reservar'], reglas: ['Reglas de reserva', reglas, 'clock', P.cancel_hours ? `Cancelan hasta ${P.cancel_hours} ${P.cancel_hours === 1 ? 'hora' : 'horas'} antes` : 'Cada cuánto y con qué anticipación'],
     pago: ['Pagos y reseñas', pago, 'bars', gw.length ? `Con ${gw.join(' y ')}` : 'Se paga en el local'], tarj: ['Tarjeta de sellos', tarj, 'gift', P.stamps_on ? `${P.stamps_need} sellos: ${esc(P.reward.toLowerCase())}` : 'Apagada'],
@@ -273,6 +274,19 @@ function marca() {
 }
 const mview = () => walletCard({ name: 'Antonia Rojas', code: 'BB-K7QX21', token: 'ejemplo', stamps: Math.ceil(P.stamps_need * .6) }, { ...P, logo: br.logo }) + '<p class="mut" style="margin-top:10px"><small>Vista previa con una clienta de ejemplo.</small></p>';
 const redraw = () => { $('#v').querySelector('.two').outerHTML = marca(); theme(br); };
+// Banner: la foto grande que abre la página de reservas. El dueño elige qué parte se ve
+const banner = () => { const u = coverSrc(P); return `<div class="pane" style="max-width:720px">${u ? `<img class="cvp" src="${esc(u)}" alt="Banner actual">` : '<p class="note" style="margin-top:0">Tu página se muestra sin banner.</p>'}<p style="margin-top:14px">Es lo primero que ven tus clientas. Funciona mejor una foto horizontal de tu local o de tu trabajo, con buena luz y sin texto.</p><div class="row tight"><label class="btn" style="margin:0;color:var(--onacc);cursor:pointer;position:relative">${P.cover_v.length > 1 ? 'Cambiar foto' : 'Subir mi foto'}<input type="file" accept="image/*" data-act="cvf" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label>${P.cover_v ? '<button class="btn alt" data-act="cvs" data-v="">Usar la imagen de Level</button>' : ''}${P.cover_v !== '-' ? '<button class="btn txt" data-act="cvs" data-v="-">Dejar sin banner</button>' : ''}</div></div>`; };
+const saveCover = async v => { await api('ag_save_cover', biz({ p_photo: v })); await reload(); refreshShop(); closeModal(); ajustes(); toast(v === '-' ? 'Banner quitado.' : 'Banner guardado.'); };
+async function cropCover(file) {
+  const i = new Image(), u = URL.createObjectURL(file); i.src = u; try { await i.decode(); } catch { throw new Error('No pudimos leer esa imagen. Usa un archivo JPG o PNG.'); } finally { URL.revokeObjectURL(u); }
+  const W = i.naturalWidth, H = i.naturalHeight, w = Math.min(W, H * 16 / 7), h = w * 7 / 16, c = document.createElement('canvas'), alto = H - h > 1, libre = alto || W - w > 1; let at = 50;
+  const paint = s => { c.width = s; c.height = Math.round(s * 7 / 16); c.getContext('2d').drawImage(i, (W - w) * at / 100, (H - h) * at / 100, w, h, 0, 0, c.width, c.height); };
+  c.className = 'cvp'; paint(1200);
+  modal('Encuadra tu banner', `<div id="cvb"></div>${libre ? `<label for="cvr">Mueve para elegir qué parte se ve</label><input id="cvr" type="range" min="0" max="100" value="50" data-in="mv" aria-label="${alto ? 'Subir o bajar la foto' : 'Mover la foto a los lados'}">` : ''}<button class="btn wide" style="margin-top:16px" data-act="ok">Guardar banner</button>`, { mv: r => { at = +r.value; paint(1200); }, ok: b => run(b, async () => {
+    for (const s of [1600, 1280, 1000, 800, 640]) { paint(s); const o = [c.toDataURL('image/webp', .84), c.toDataURL('image/jpeg', .8)].sort((p, q) => p.length - q.length)[0]; if (o.length <= 255000) return saveCover(o); }
+    throw new Error('Usa una foto más liviana.');
+  }) }); $('#cvb').append(c);
+}
 const avisos = () => { const on = store.get('push-staff'); return `<div class="two"><section class="pane"><h2>${on ? 'Activadas en este celular' : 'Tus notificaciones'}</h2><p>Te avisamos aunque la app esté cerrada:</p><ul style="padding-left:20px;line-height:1.7;margin:0 0 16px"><li>Cuando una clienta reserva o confirma que viene.</li><li>Cuando una clienta cancela o cambia su hora.</li><li>Cuando una clienta crea su perfil.</li><li>Cuando se paga una reserva en línea.</li>${me.platform ? '<li>Cuando alguien pide una demostración en tu página de venta.</li>' : ''}</ul>${on ? '<button class="btn alt" data-act="pof">Apagar en este celular</button>' : `<button class="btn" data-act="pon">${ico.bell} Activar notificaciones</button>`}<p class="mut" style="margin-top:12px"><small>Se activan por separado en cada celular o computador, y sirven para todos tus salones.</small></p></section>
   <form class="pane" data-act="spr" style="margin:0"><h2>Recordatorio de visita</h2><label class="chk"><input type="checkbox" name="on" ${P.promo_on ? 'checked' : ''}><span>Recordar a mis clientas que reserven su próxima visita</span></label><div class="row"><div><label for="q1">Cada cuántos días</label><input id="q1" name="n" type="number" inputmode="numeric" min="3" max="90" required value="${P.promo_days}"></div><div><label for="q2">Hasta (opcional)</label><input id="q2" name="u" type="date" value="${P.promo_until || ''}"></div></div><label for="q3">Mensaje</label><textarea id="q3" name="t" rows="3" minlength="5" maxlength="160" required>${esc(P.promo_text)}</textarea><button class="btn" style="margin-top:14px" type="submit">Guardar</button><p class="mut" style="margin-top:12px"><small>Se envía a las 11:00 a las clientas que lo aceptaron. No lo recibe quien ya tiene hora o vino hace menos de esos días.</small></p></form></div>`; };
 const serv = () => `<div class="pane" style="max-width:720px"><ul class="list">${P.services.map(s => `<li><span><b>${esc(s.name)}</b>${s.active ? '' : ' <span class="tag">Oculto</span>'}<br><small class="mut">${durTxt(s.duration)}, ${money(s.price)}</small></span><button class="btn alt" data-act="sv1" data-id="${s.id}">Editar</button></li>`).join('')}</ul><button class="btn" style="margin-top:12px" data-act="sv1">${ico.plus} Agregar servicio</button></div>`;
@@ -380,6 +394,7 @@ const acts = {
   plc: i => run(null, async () => { try { await api('ag_save_paylocal', biz({ p_on: i.checked })); await reload(); toast('Guardado.'); } catch (e) { i.checked = !i.checked; throw e; } }),
   hld: i => run(null, async () => { try { await api('ag_save_hold', biz({ p_on: i.checked })); await reload(); toast(i.checked ? 'Las horas sin pagar se liberarán solas.' : 'Las horas sin pagar ya no se liberan solas.'); } catch (e) { i.checked = !i.checked; throw e; } }),
   sp2: (b, v) => run(b, async () => { await api('ag_save_pay', biz({ p_deposit: +v.d, p_info: v.i, p_review: v.r })); await saved(); }), ld: b => confirmBox('Quitar interesado', 'Se borra este contacto de la lista.', 'Quitar', async () => { await api('ag_lead_done', { p_id: b.dataset.id }); await plataforma(); }),
+  cvf: i => run(i, async () => { const f = i.files[0]; i.value = ''; if (f) await cropCover(f); }), cvs: b => run(b, () => saveCover(b.dataset.v)),
   lg: i => run(i, async () => { if (!i.files[0]) return; br.logo = await shrink(i.files[0], 320, 88000); redraw(); }), lgx: () => { br.logo = ''; redraw(); },
   pal: b => { br.color = b.dataset.a; br.accent = b.dataset.b; redraw(); }, col: i => { br[i.dataset.k] = i.value; theme(br); $$('.pal').forEach(e => e.setAttribute('aria-pressed', br.color === e.dataset.a && br.accent === e.dataset.b)); },
   mk: b => run(b, async () => { await guarda.mk(); ajustes(); toast('Marca guardada.'); advance(); }),

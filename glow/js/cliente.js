@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, fan, tipo, TONOS } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, coverSrc, tipo, TONOS } from './util.js';
 import { fiesta } from './vivo.js';
 import { api, pay } from './api.js';
 import { instalar, instalada } from './inicio.js';
@@ -69,9 +69,10 @@ function shell(v) {
   const n = nowIn(shop.tz), t = shop.hours.find(x => x.dow === dow(n.d));
   const open = !t ? 'Hoy cerrado' : n.m < t.from ? `Hoy abre a las ${hm(t.from)}` : n.m < t.to ? `Abierto hasta las ${hm(t.to)}` : 'Cerrado por hoy';
   const tab = (id, i, l) => `<a href="#${id}"${v === id ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`;
-  root.innerHTML = `<header class="top"><div class="in shop">${v === 'reservar' ? fan : ''}<div class="brand">${pic(shop.logo, 'logo', shop.name)}<div><h1>${esc(shop.name)}</h1>${v === 'reservar' && shop.about ? `<p>${esc(shop.about)}</p>` : ''}
+  const cv = v === 'reservar' && coverSrc(shop);
+  root.innerHTML = `<header class="top${cv ? ' con' : ''}">${cv ? `<img class="cover" src="${esc(cv)}" alt="" onerror="this.remove()">` : ''}<div class="in shop"><div class="brand">${pic(shop.logo, 'logo', shop.name)}<div><h1>${esc(shop.name)}</h1>${v === 'reservar' && shop.about ? `<p>${esc(shop.about)}</p>` : ''}
     <div class="facts"><button data-act="hrs" style="text-decoration:underline">${open}</button>${shop.address ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}" target="_blank" rel="noopener">${esc(shop.address)}</a>` : ''}${shop.phone ? `<a href="${wa(shop.phone, 'Hola, tengo una consulta')}" target="_blank" rel="noopener">WhatsApp ${fphone(shop.phone)}</a>` : ''}${shop.instagram ? `<a href="https://instagram.com/${esc(shop.instagram)}" target="_blank" rel="noopener">@${esc(shop.instagram)}</a>` : ''}</div></div></div>
-    <nav class="tabs" aria-label="Secciones">${tab('reservar', 'cal', 'Reservar')}${tab('mis-horas', 'clock', 'Mis horas')}${shop.stamps_on ? tab('tarjeta', 'card', 'Mi tarjeta') : ''}${tab('perfil', 'user', 'Perfil')}</nav></div><div class="pole"></div></header>
+    <nav class="tabs" aria-label="Secciones">${tab('reservar', 'cal', 'Reservar')}${tab('mis-horas', 'clock', 'Mis horas')}${shop.stamps_on ? tab('tarjeta', 'card', 'Mi tarjeta') : ''}${tab('perfil', 'user', 'Perfil')}</nav></div></header>
     <main class="in cli" id="v"></main>
     <footer class="foot">${DEMO ? 'Datos de ejemplo, guardados solo en este navegador. ' : ''}<a href="#panel" style="display:inline-block;padding:10px">Panel del salón</a>${EMBED ? '' : '<a href="privacidad.html" style="display:inline-block;padding:10px">Privacidad</a><a href="salones.html" style="display:inline-block;padding:10px">Quiero Level Glow en mi salón</a>'}</footer>`;
   bind(root, acts);

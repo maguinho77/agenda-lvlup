@@ -7,17 +7,17 @@ const fail = t => { throw new Error(t); };
 const phone = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 8) d = '569' + d; else if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length < 10 || d.length > 15) fail('Revisa el teléfono: escribe 9 dígitos, por ejemplo 9 1234 5678.'); return d; };
 let S, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const save = () => store.set('demo', S);
-const WORKS = () => [['Degradado bajo', 'b1'], ['Corte clásico a tijera', 'b2'], ['Barba perfilada', 'b3'], ['Texturizado', 'b1']].map(([caption, barber_id], i) => ({ id: 'w' + i, caption, barber_id, src: `img/trabajos/${i + 1}.webp` }));
+const WORKS = () => []; // sin fotos de ejemplo: cada barbería muestra las suyas
 function start() {
   const today = nowIn().d, wk = (f, t, off = [0]) => [1, 2, 3, 4, 5, 6, 0].filter(d => !off.includes(d)).flatMap(d => [{ dow: d, from: f, to: 840 }, { dow: d, from: 900, to: d === 6 ? 1080 : t }]);
   S = store.get('demo'); if (S && S.biz.mp_on === undefined) Object.assign(S.biz, { mp_on: true, flow_on: true, pay_local: true });
   if (S && S.biz.hold_on == null) Object.assign(S.biz, { hold_on: false, hold_online: 60, hold_transfer: 1440 });
-  if (S) { S.works ??= WORKS(); S.biz.guide ??= ['local', 'serv', 'equipo']; }
+  if (S) { S.works = (S.works || []).filter(w => !w.src); S.biz.cover_v ??= ''; S.biz.guide ??= ['local', 'serv', 'equipo']; }
   if (S && !S.biz.color) Object.assign(S.biz, { color: '#0f3d33', accent: '#d4ad3b' });
   if (!S) {
     const sv = (id, name, description, price, duration, sort) => ({ id, name, description, price, duration, sort, gives_stamp: true, active: true });
     S = {
-      biz: { id: 'z', slug: 'el-filo', name: 'Barbería El Filo', about: 'Cortes clásicos y degradados en el barrio, con hora o por orden de llegada.', address: 'Av. Italia 1450, Providencia', phone: '56912345678', instagram: 'barberiaelfilo', tz: 'America/Santiago', slot_step: 30, min_notice: 60, max_days: 30, cancel_hours: 2, stamps_on: true, stamps_need: 10, reward: 'Corte gratis', active: true, color: '#0f3d33', accent: '#d4ad3b', mp_on: true, flow_on: true, pay_local: true, hold_on: false, hold_online: 60, hold_transfer: 1440, guide: ['local', 'serv', 'equipo'] },
+      biz: { id: 'z', cover_v: '', slug: 'el-filo', name: 'Barbería El Filo', about: 'Cortes clásicos y degradados en el barrio, con hora o por orden de llegada.', address: 'Av. Italia 1450, Providencia', phone: '56912345678', instagram: 'barberiaelfilo', tz: 'America/Santiago', slot_step: 30, min_notice: 60, max_days: 30, cancel_hours: 2, stamps_on: true, stamps_need: 10, reward: 'Corte gratis', active: true, color: '#0f3d33', accent: '#d4ad3b', mp_on: true, flow_on: true, pay_local: true, hold_on: false, hold_online: 60, hold_transfer: 1440, guide: ['local', 'serv', 'equipo'] },
       services: [sv('s1', 'Corte', 'Corte a tijera o máquina, con lavado', 12000, 30, 1), sv('s2', 'Corte + barba', 'Corte completo y arreglo de barba', 18000, 60, 2), sv('s3', 'Barba', 'Perfilado con navaja y toalla caliente', 8000, 30, 3), sv('s4', 'Perfilado', 'Contornos, cejas y nuca', 5000, 15, 4), sv('s5', 'Corte niño', 'Hasta 10 años', 9000, 30, 5)],
       barbers: [{ id: 'b1', name: 'Nico', bio: 'Degradados y diseños', service_ids: null, active: true, sort: 1, commission: 50, hours: wk(600, 1200) }, { id: 'b2', name: 'Leo', bio: 'Tijera y cortes clásicos', service_ids: null, active: true, sort: 2, commission: 45, hours: wk(600, 1140, [0, 1]) }, { id: 'b3', name: 'Vale', bio: 'Barbas y navaja', service_ids: ['s1', 's2', 's3', 's4'], active: true, sort: 3, commission: 45, hours: wk(660, 1200, [0, 3]) }],
       customers: [['Matías Rojas', 7, 'BB-K7QX21'], ['Diego Fuentes', 3, 'BB-P3ZA58'], ['Tomás Araya', 10, 'BB-M4RT07'], ['Benjamín Soto', 5, 'BB-X8LD33'], ['Joaquín Vera', 1, 'BB-C2HN64'], ['Ignacio Pino', 9, 'BB-V6QS19'], ['Lucas Morales', 2, 'BB-J5WE80'], ['Felipe Castro', 6, 'BB-T1BK42'], ['Martín Silva', 4, 'BB-R9GY75'], ['Andrés Muñoz', 8, 'BB-H3FU26'],
@@ -101,6 +101,7 @@ const F = {
   ag_save_hold: ({ p_on }) => { S.biz.hold_on = p_on; },
   ag_save_paylocal: ({ p_on }) => { if (!p_on && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta Mercado Pago o Flow antes de quitar el pago en el local.'); S.biz.pay_local = p_on; },
   ag_save_pay: p => { if (p.p_deposit > 0 && p.p_info.trim().length < 5 && !S.biz.mp_on && !S.biz.flow_on) fail('Conecta una forma de pago en línea o escribe tus datos de transferencia.'); Object.assign(S.biz, { deposit: p.p_deposit, pay_info: p.p_info.trim(), review_url: p.p_review.trim() }); },
+  ag_save_cover: ({ p_photo: v }) => { S.biz.cover_v = v.length > 1 ? 'demo' : v; S.biz.cover = v.length > 1 ? v : ''; }, ag_cover: () => S.biz.cover || null,
   ag_work_list: () => S.works, ag_work_add: p => { if (S.works.length >= 12) fail('Ya tienes 12 fotos. Quita una para subir otra.'); S.works.unshift({ id: rid(), photo: p.p_photo, caption: p.p_caption.trim(), barber_id: p.p_barber }); }, ag_work_delete: ({ p_id }) => { S.works = S.works.filter(w => w.id !== p_id); },
   ag_guide: ({ p_step }) => { if (!S.biz.guide.includes(p_step)) S.biz.guide.push(p_step); },
   ag_transfer: () => rid().slice(0, 12).toUpperCase(), ag_leads_list: () => [...(S.leads || [])].reverse(), ag_lead_done: ({ p_id }) => { S.leads = S.leads.filter(l => l.id !== p_id); }, ag_commission: ({ p_barber, p_pct }) => { S.barbers.find(b => b.id === p_barber).commission = p_pct; },
