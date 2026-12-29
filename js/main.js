@@ -29,7 +29,7 @@ async function route() {
   }
 }
 function hello() {
-  if (!slug) return location.replace('barberias.html');
+  if (!slug) return location.replace('level');
   app.innerHTML = `<div class="login"><h1>${slug ? 'No encontramos esa barbería' : 'Agenda para barberías'}</h1><p class="mut">Para reservar, abre el link o escanea el código QR que te dio tu barbería.</p>
   <div class="row"><a class="btn" href="#panel">Entrar como equipo</a><a class="btn alt" href="#crear">Tengo un código</a></div></div>`; bind(app, {});
 }
