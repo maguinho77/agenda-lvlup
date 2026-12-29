@@ -265,4 +265,4 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=
 .inicio{display:grid;justify-items:center;gap:8px;padding:6px 0 18px;text-align:center}.inicio img{border-radius:18px;box-shadow:0 8px 18px -8px #0007}.inicio b{font-size:14px;font-weight:500;max-width:190px}.ipasos{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}
 /* ── Banner de portada ── */
 .cover{display:block;width:100%;height:clamp(168px,27vw,360px);object-fit:cover;object-position:62% 50%;background:var(--soft)}.top.con{padding-top:0}.cvp{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:12px;background:var(--soft)}input[type=range]{padding:0!important;border:0!important;background:none!important;accent-color:var(--acc)}
-.top.con{border-radius:0}.cover{object-position:70% 78%}
+html:not(.ceramica) .top.con{border-radius:0;background:color-mix(in srgb,var(--card) 55%,#fff)}.cover{object-position:70% 78%}
