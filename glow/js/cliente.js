@@ -212,7 +212,7 @@ async function waitPay(t) {
 async function booked(a, again) {
   if (a.deposit && !again) a = { ...await api('ag_appt', { p_token: a.token }) || a, card: a.card };
   last = a; const mine = getCard(); if (!again) fiesta();
-  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div>${due(a) || a.paid || payNow ? payBox(a) : ''}${notiBox()}<div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
+  V(`<div class="done">${ticket(a, true)}${calBtns(a)}</div></div>${payBox(a)}${notiBox()}<div class="row"><a class="btn alt" href="#mis-horas">Ver mis horas</a>${shop.stamps_on && mine ? `<a class="btn gold" href="#tarjeta">Ver mi tarjeta</a>` : ''}</div>
   <p class="mut" style="margin-top:16px">Puedes cambiarla o cancelarla hasta ${plural(shop.cancel_hours, 'hora', 'horas')} antes en “Mis horas”.${shop.stamps_on && !mine ? ' Tus sellos están en tu perfil anterior: pide en el salón que te reenvíen el link para verlos en este celular.' : ''}</p></div>`); scrollTo(0, 0);
 }
 
