@@ -1,4 +1,4 @@
-import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, coverSrc, tipo, TONOS } from './util.js';
+import { DEMO, EMBED, $, $$, esc, money, hm, durTxt, plural, addDays, fday, cap, nowIn, relDay, dow, DAYS, store, fphone, wa, baseUrl, toast, run, modal, closeModal, confirmBox, bind, download, ico, walletCard, bigQr, theme, pic, linkIn, copy, shrink, coverSrc, repite, combo, tipo, TONOS } from './util.js';
 import { fiesta } from './vivo.js';
 import { api, pay } from './api.js';
 import { instalar, instalada } from './inicio.js';
@@ -272,12 +272,16 @@ const acts = {
   cat: b => { B.k = b.dataset.k; draw(); $(`[data-act=cat][data-k="${B.k}"]`)?.focus({ preventScroll: true }); },
   wk: b => work(shop.works.find(w => w.id === b.dataset.id)),
   svc: b => run(null, async () => {
-    const id = b.dataset.id, on = B.s.includes(id), ids = on ? B.s.filter(x => x !== id) : [...B.s, id];
+    const id = b.dataset.id, on = B.s.includes(id), de = i => shop.services.find(s => s.id === i), dup = on ? [] : B.s.filter(i => de(i) && repite(de(i), de(id)));
+    let ids = on ? B.s.filter(x => x !== id) : [...B.s.filter(i => !dup.includes(i)), id];
+    const k = !on && combo(shop.services, ids), con = k && [...ids.filter(i => !k.usa.some(s => s.id === i)), k.c.id];
+    if (con && can(con)) { ids = con; toast(`Te dejamos ${k.c.name}: es lo mismo y pagas ${money(k.ahorro)} menos.`); }
     if (ids.length > MAX) return toast(`Puedes elegir hasta ${MAX} servicios por hora.`, true);
     if (!on && ids.length > 1 && !can(ids)) {
       const x = shop.services.find(s => s.id === id);
       return modal('No se pueden juntar', `<p>Ninguna especialista hace ${esc(x.name)} junto con lo que ya elegiste. Puedes reservar una hora para cada cosa.</p><button class="btn wide" data-act="sw">Cambiar a ${esc(x.name)}</button><button class="btn txt wide" data-act="no">Seguir con lo que elegí</button>`, { no: closeModal, sw: () => { closeModal(); run(null, () => setSvc([id])); } });
     }
+    if (dup.length && !(con && ids === con)) toast(`Cambiamos ${dup.map(i => de(i).name).join(' y ')} por ${de(id).name}, para no repetir.`);
     const p = setSvc(ids); $(`.svc[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); await p;
   }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),

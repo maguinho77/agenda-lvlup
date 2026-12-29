@@ -143,3 +143,15 @@ export const TONOS = [['Leche rosada', '#f7dfe3'], ['Ballet', '#f3bccb'], ['Rosa
 const TIPOS = [['Pestañas', /pesta|lash/i], ['Cejas', /ceja|brow/i], ['Uñas', /uñ|manicur|pedicur|esmalt|kapping|acr[ií]l|soft ?gel|polygel|nail/i], ['Cabello', /corte|cabello|pelo|brushing|peinado|tint|color|balayage|mecha|visos|alisado|keratina|botox capilar|hidrataci|ondas/i], ['Maquillaje', /maquilla/i], ['Rostro y cuerpo', /facial|limpieza|depila|masaj|cera|spa/i]];
 export const tipo = s => (TIPOS.find(([, r]) => r.test(s.name)) || ['Otros'])[0];
 export const bigQr = b => modal('Muestra este código en caja', `<div class="bigqr">${qr(b.dataset.q)}</div>`);
+
+// Un combo como "Corte + barba" ya trae "Corte": dos servicios se repiten si comparten alguna de sus partes
+const partes = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s*(?:\+|&|,|\by\b)\s*/).map(x => x.trim()).filter(Boolean);
+export const repite = (a, b) => { const p = partes(a.name), q = partes(b.name); return (p.length > 1 || q.length > 1) && p.some(x => q.includes(x)); };
+// El combo más conveniente que reemplaza a servicios elegidos por separado, si cuesta menos que ellos
+export function combo(all, ids) {
+  const l = ids.map(i => all.find(s => s.id === i)).filter(Boolean);
+  return all.filter(c => c.active !== false && !ids.includes(c.id) && partes(c.name).length > 1).map(c => {
+    const q = partes(c.name), usa = l.filter(s => partes(s.name).every(x => q.includes(x)));
+    return { c, usa, ahorro: usa.reduce((n, s) => n + s.price, 0) - c.price, ok: usa.length > 1 && q.every(x => usa.some(s => partes(s.name).includes(x))) };
+  }).filter(x => x.ok && x.ahorro > 0).sort((a, b) => b.ahorro - a.ahorro)[0];
+}
