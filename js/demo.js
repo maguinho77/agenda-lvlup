@@ -42,9 +42,13 @@ function start() {
   if (S.last <= to) S.last = addDays(to, 1); save();
 }
 const clash = (b, d, m, dur, skip) => S.appts.some(a => a.barber_id === b && a.id !== skip && /confirmed|done/.test(a.status) && abs(a.d, a.m) < abs(d, m + dur) && abs(a.d, a.m + a.dur) > abs(d, m));
+function svcs(id, extra) {
+  const ids = [id, ...(extra || [])], l = ids.map(i => S.services.find(s => s.id === i && s.active)), sum = k => l.reduce((n, s) => n + s[k], 0);
+  return l.every(Boolean) && new Set(ids).size === ids.length && ids.length <= 5 ? { id, ids, name: l.map(s => s.name).join(' + '), price: sum('price'), duration: sum('duration') } : null;
+}
 function put({ barber_id, s, c, d, m, status = 'confirmed', notes = '', source = 'web' }, quiet) {
   if (clash(barber_id, d, m, s.duration)) { if (quiet) return; fail('Se topa con otra hora de ese barbero.'); }
-  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, paid_amount: 0, deposit: source === 'web' && !quiet ? (S.biz.pay_local === false ? s.price : Math.min(s.price, S.biz.deposit || 0)) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
+  const a = { id: rid(), token: rid(), barber_id, service_id: s.id, service_ids: s.ids || [s.id], service: s.name, price: s.price, customer_id: c.id, d, m, dur: s.duration, status, notes, source, paid_amount: 0, deposit: source === 'web' && !quiet ? (S.biz.pay_local === false ? s.price : Math.min(s.price, S.biz.deposit || 0)) : 0, paid: false, made: quiet ? 0 : Date.now(), sure: !!quiet && status === 'confirmed' && rnd() < .4 }; S.appts.push(a); return a;
 }
 const J = a => ({ ...a, barber: S.barbers.find(b => b.id === a.barber_id)?.name });
 function free(sid, bid, d, skip) {
@@ -113,12 +117,12 @@ const F = {
   ag_save_promo: p => { if (p.p_text.trim().length < 5) fail('Revisa el mensaje (5 a 160 letras) y los días (3 a 90).'); Object.assign(S.biz, { promo_on: p.p_on, promo_days: p.p_days, promo_text: p.p_text.trim(), promo_until: p.p_until }); },
   ag_panel: () => ({ promo_on: true, promo_days: 5, promo_text: 'Con este calor de verano, un corte fresco se agradece. Reserva tu hora en un minuto.', promo_until: '2027-03-20', ...S.biz, role: 'owner', services: S.services, barbers: S.barbers.map(b => ({ ...b, has_user: b.id === 'b1', invite: S.codes.find(k => k.b === b.id)?.code })) }),
   ag_agenda: ({ p_from, p_to }) => ({ appts: S.appts.filter(a => a.d >= p_from && a.d <= p_to).sort((a, b) => abs(a.d, a.m) - abs(b.d, b.m)).map(a => { const c = S.customers.find(c => c.id === a.customer_id); return { ...J(a), name: c.name, phone: c.phone, stamps: c.stamps }; }), blocks: S.blocks.filter(k => abs(k.d, k.m) < abs(p_to, 1440) && abs(k.d, k.m + k.dur) > abs(p_from, 0)) }),
-  ag_staff_book: p => { const s = S.services.find(s => s.id === p.p_service) || fail('Elige un servicio.'); const [c] = customer(p.p_name, p.p_phone); return J(put({ barber_id: p.p_barber, s, c, d: p.p_d, m: p.p_m, notes: p.p_notes, source: 'panel' })); },
+  ag_staff_book: p => { const s = svcs(p.p_service, p.p_extra) || fail('Elige un servicio.'); const [c] = customer(p.p_name, p.p_phone); return J(put({ barber_id: p.p_barber, s, c, d: p.p_d, m: p.p_m, notes: p.p_notes, source: 'panel' })); },
   ag_staff_move: p => { const a = S.appts.find(a => a.id === p.p_id); if (clash(p.p_barber, p.p_d, p.p_m, a.dur, a.id)) fail('Se topa con otra hora de ese barbero.'); Object.assign(a, { barber_id: p.p_barber, d: p.p_d, m: p.p_m, sure: false }); },
   ag_status: ({ p_id, p_status }) => {
     const a = S.appts.find(a => a.id === p_id), c = C(a.customer_id); if (/confirmed|done/.test(p_status) && clash(a.barber_id, a.d, a.m, a.dur, a.id)) fail('Esa hora ya la ocupa otro cliente.');
     const e = S.events.find(e => e.appt === p_id && e.kind === 'stamp' && live(e)); if (p_status !== 'done' && e) voidEv(e); a.status = p_status;
-    if (p_status === 'done' && !e && S.biz.stamps_on && S.services.find(s => s.id === a.service_id)?.gives_stamp) ev(c, 'stamp', 1, a.service, { appt: p_id }); return { stamps: c.stamps };
+    if (p_status === 'done' && !e && S.biz.stamps_on && S.services.some(s => (a.service_ids || [a.service_id]).includes(s.id) && s.gives_stamp)) ev(c, 'stamp', 1, a.service, { appt: p_id }); return { stamps: c.stamps };
   },
   ag_customers_list: () => S.customers.map(c => { const v = S.appts.filter(a => a.customer_id === c.id), ok = v.filter(a => a.status === 'done'); return { ...c, photo: !!c.photo, visits: ok.length, spent: ok.reduce((n, a) => n + a.price, 0), last: ok.map(a => a.d).sort().at(-1) || null, noshow: v.filter(a => a.status === 'no_show').length }; }).sort((a, b) => a.name.localeCompare(b.name)),
   ag_customer_save: p => { const ph = phone(p.p_phone); if (S.customers.some(c => c.phone === ph && c.id !== p.p_id)) fail('Ya hay un cliente con ese teléfono.'); if (p.p_id) Object.assign(C(p.p_id), { name: p.p_name.trim(), phone: ph, notes: p.p_notes }); else customer(p.p_name, ph)[0].notes = p.p_notes || ''; },

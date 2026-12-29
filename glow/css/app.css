@@ -252,7 +252,7 @@ b,.btn,.tb button,.tag,.tabs a,.side nav a[aria-current]{font-weight:500}.sum b{
 .guia.sola i{animation:avanza .8s cubic-bezier(.2,.9,.25,1) .15s backwards}@keyframes avanza{from{background-size:calc(var(--d,var(--p))*100%) 100%,auto}}
 .pasos .nuevo .n{animation:logro .6s cubic-bezier(.3,1.7,.5,1) .3s backwards}@keyframes logro{from{transform:scale(0) rotate(-90deg)}}
 /* iPhone: la fecha respeta el ancho y el alto de los demás campos */
-input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}input[type=date]::-webkit-date-and-time-value{text-align:left}
+:is(input[type=date],input[type=time]){-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}:is(input[type=date],input[type=time])::-webkit-date-and-time-value{text-align:left}
 /* ── Cerámica rosada: muro de azulejos satinados (img/ceramica.webp se repite sin cortes) ── */
 .ceramica{--ink:#33211f;--mut:#6b524e;--line:#e2cdc7;--soft:#f3e6e2;--bg:#efdcd6;--pa:#f5eae6!important;--pb:#f8efea!important;--brillo:#ffffff66!important}
 .ceramica body{background:#e6cac4}.ceramica body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#fdf3f06b,#fdf3f06b),url(../img/ceramica.webp) 50% 0/384px}
@@ -279,3 +279,5 @@ html:not(.ceramica) .top.con{border-radius:0;background:color-mix(in srgb,var(--
 .btn.rev{display:block;margin:-4px 0 12px;padding:6px 4px}
 .card.gift{margin-bottom:20px}.montos input:checked+label{color:var(--ink)}
 .ceramica #resenas,.ceramica #faq{background:#fffffff2;border-radius:14px;padding:22px 20px}.ceramica #faq .fq:last-of-type{border-bottom:0}
+/* Varios servicios en una hora, desde el panel */
+.varios{border:0;margin:14px 0 0;padding:0;min-width:0}.varios legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}.varios>div{background:var(--pane);border:1px solid color-mix(in srgb,var(--ink) 28%,var(--pane));border-radius:14px;max-height:236px;overflow:auto;padding:0 14px}.varios .chk{margin:0;padding:11px 0;align-items:center}.varios .chk+.chk{border-top:1px solid var(--line)}.varios .chk span{flex:1;display:flex;justify-content:space-between;gap:2px 12px;flex-wrap:wrap}.varios small{color:var(--mut)}.varios .chk:has(:disabled){opacity:.5}#nt{margin:8px 0 0;font-size:15px;font-weight:600}
