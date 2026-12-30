@@ -41,9 +41,9 @@ details{border-top:1px solid var(--line);padding:12px 0;max-width:520px}summary{
 </style></head><body class="pg">
 <div class="bn"><img src="img/fachada.webp" alt="" width="2000" height="900"><header class="in nav"><span class="lc" role="img" aria-label="Level Cutz"></span><a href="./#panel">Entrar a mi panel</a></header>
 <div class="in cp"><h1>Tu barbería en el celular de cada cliente</h1><p class="lead">Reservan, pagan y juntan sellos en una app con tu nombre, tu logo y tus colores. Sin descargar nada.</p>
-<div class="row tight"><a class="btn" href="#contacto">Pedir demostración</a><a class="btn alt" href="./?demo">Ver una barbería de ejemplo</a><a class="btn alt" href="comprar" data-venta hidden>Contratar en línea</a></div></div></div>
+<div class="row tight"><a class="btn" href="comprar" data-venta hidden>Contratar en línea</a><a class="btn" href="#contacto" data-segundo="alt">Pedir demostración</a><a class="btn alt" href="./?demo">Ver una barbería de ejemplo</a></div></div></div>
 <main><section class="sec"><div class="in hg"><div><h2>Mírala con el nombre de tu barbería</h2><p class="lead">Escríbelo y elige tus colores. Tus clientes verán tu marca, no la nuestra.</p>
-<div class="try"><label for="pn">Nombre de tu barbería</label><input id="pn" maxlength="28" autocomplete="off" placeholder="Barbería El Filo"><div class="sw" id="sw" role="group" aria-label="Colores de la muestra"></div></div></div>
+<div class="try"><label for="pn">Nombre de tu barbería</label><input id="pn" maxlength="28" autocomplete="off" placeholder="Maguito Cutz"><div class="sw" id="sw" role="group" aria-label="Colores de la muestra"></div></div></div>
 <div class="stage app" id="st" aria-hidden="true">
 <div class="ph"><header><img src="img/fachada.webp" alt="" style="display:block;width:calc(100% + 36px);height:112px;margin:0 -18px 14px;object-fit:cover;object-position:62% 50%"><div class="big n" id="nm"></div><small>Abierto hasta las 20:00</small></header><div class="bd"><div class="big">¿Qué te haces?</div><div class="sv on"><span>Corte</span><span class="big">$12.000</span></div><div class="sv"><span>Corte + barba</span><span class="big">$18.000</span></div><div class="sv"><span>Barba</span><span class="big">$8.000</span></div><div class="big" style="margin-top:6px">Horas libres</div><div class="hs"><span>10:00</span><span class="on">10:30</span><span>11:00</span><span>12:30</span></div></div></div>
 <div id="wc"></div></div></div></section>
@@ -55,6 +55,7 @@ details{border-top:1px solid var(--line);padding:12px 0;max-width:520px}summary{
 <div><h3>Reseñas reales</h3><p>Solo opina quien ya se atendió. Tú puedes responder a cada una.</p></div>
 <div><h3>Gift cards</h3><p>Tus clientes regalan un corte. Tú controlas el saldo de cada una.</p></div></div></div></section>
 <section class="sec dk"><div class="in duo"><h2>La dejamos funcionando contigo</h2><ol class="it"><li><h3>Nos cuentas cómo trabajas</h3><p>Servicios, precios, horarios y equipo.</p></li><li><h3>Configuramos tu barbería</h3><p>Con tu logo, tus colores y tu propio link.</p></li><li><h3>Empiezas a recibir reservas</h3><p>Compartes el link en Instagram y pones el QR en el local.</p></li></ol></div></section>
+<section class="sec" data-precios hidden><div class="in duo"><div><h2>Un solo pago</h2><p class="lead">Pagas por el tiempo que elijas. No se renueva ni se cobra solo, y no cobramos comisión por reserva.</p></div><div data-lista></div></div></section>
 <section class="sec" id="contacto"><div class="in go"><div><h2>Mírala funcionando con tu barbería</h2><p class="lead">Déjanos tus datos y te escribimos por WhatsApp para mostrártela.</p>
 <details><summary>¿Mis clientes tienen que descargar algo?</summary><p>No. Abren tu link y reservan. Si quieren, la guardan en su pantalla de inicio con tu logo y tu nombre.</p></details>
 <details><summary>¿Cobran comisión por reserva?</summary><p>No. Si activas el pago en línea, Mercado Pago o Flow cobran su comisión habitual.</p></details>
@@ -69,10 +70,10 @@ import { walletCard, run, $, $$ } from './js/util.js';
 import { api } from './js/api.js';
 // Muestra: nombre y colores cambian al instante en el celular y en la tarjeta
 const PAL = [['Rojo y crema', '#8f1d1d', '#f4efe6'], ['Azul y ocre', '#14274a', '#e0a63a'], ['Verde y dorado', '#0f3d33', '#d4ad3b'], ['Negro y blanco', '#1c1d20', '#ffffff']];
-const name = () => $('#pn').value.trim() || 'Barbería El Filo';
+const name = () => $('#pn').value.trim() || 'Maguito Cutz';
 function draw() {
   $('#nm').textContent = name();
-  $('#wc').innerHTML = walletCard({ name: 'Matías Rojas', code: 'BB-K7QX21', token: 'ejemplo', stamps: 7 }, { name: name(), stamps_need: 10, reward: 'Corte gratis' });
+  $('#wc').innerHTML = walletCard({ name: 'Lucas Rojas', code: 'BB-K7QX21', token: 'ejemplo', stamps: 7 }, { name: name(), stamps_need: 10, reward: 'Corte gratis' });
   $$('#wc button').forEach(b => b.tabIndex = -1);
 }
 function color(k) {

@@ -7,10 +7,10 @@
 @font-face{font-family:Inter;src:url(fonts/texto.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;margin:0}body{background:#08090b;color:#fff;font:400 17px/1.5 Inter,system-ui,sans-serif;min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 0 28px}
 video{display:block;width:min(100%,calc(82svh * .5625));aspect-ratio:9/16;background:#08090b}
-.rw{display:flex;gap:12px;width:min(440px,100% - 40px)}a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:0 12px;border:2px solid #fff;background:#fff;color:#101113;font-weight:600;letter-spacing:-.015em;text-decoration:none}a+a{background:none;color:#fff;border-color:#ffffff80}:focus-visible{outline:3px solid #6bb4ff;outline-offset:3px}
+.rw{display:flex;gap:12px;width:min(440px,100% - 40px)}a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:0 12px;border:2px solid #fff;background:#fff;color:#101113;font-weight:600;letter-spacing:-.015em;text-decoration:none}a:first-child~a{background:none;color:#fff;border-color:#ffffff80}[hidden]{display:none!important}:focus-visible{outline:3px solid #6bb4ff;outline-offset:3px}
 </style></head><body>
 <video controls playsinline preload="metadata" poster="img/muestra/video.jpg?v=2" src="img/muestra/level-app.mp4?v=2" aria-label="Video de presentación de Level App, 38 segundos: Level Cutz para barberías y Level Glow para salones"></video>
-<div class="rw"><a href="level">Conocer Level App</a><a href="level#pedir">Pedir demo</a></div>
+<div class="rw"><a href="level">Conocer Level App</a><a href="comprar" data-venta hidden>Contratar</a><a href="level#pedir" data-segundo="quita">Pedir demo</a></div>
 <script>/* iPhone necesita el video completo si el servidor no lo entrega por partes */
 fetch('img/muestra/level-app.mp4?v=2').then(r=>r.ok?r.blob():0).then(b=>{const v=document.querySelector('video');if(b&&v.paused&&!v.currentTime)v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{})</script>
-</body></html>
+<script src="js/config.js"></script><script type="module" src="js/venta.js"></script></body></html>
