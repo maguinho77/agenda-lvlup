@@ -284,6 +284,7 @@ const acts = {
     }
     if (dup.length && !(con && ids === con)) toast(`Cambiamos ${dup.map(i => de(i).name).join(' y ')} por ${de(id).name}, para no repetir.`);
     const p = setSvc(ids); $(`.svc[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); await p;
+    if (!on && B.s.length === 1 && B.m == null) go(B.b || shop.barbers.length < 2 ? '#s3' : '#s2'); // con el primer servicio, baja sola a elegir persona y hora
   }),
   bar: b => run(null, async () => { B.b = b.dataset.id || null; $$('[data-act=bar]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.id || null) === B.b)); await loadDays(true); }),
   day: b => run(null, async () => { B.d = b.dataset.d; B.m = null; B.hrs = null; drawDays(); drawTk(); await loadHrs(); }),

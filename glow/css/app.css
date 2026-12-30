@@ -289,3 +289,10 @@ html:not(.ceramica) .top.con{border-radius:0;background:color-mix(in srgb,var(--
 .svc:has(+.vm):not(.ab)>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.svc>span:last-child{white-space:pre-line;overflow-wrap:anywhere}.vm{justify-self:start;background:none;border:0;color:var(--acc);font-weight:600;font-size:14px;min-height:44px;padding:0 18px;margin:-8px 0 0}
 #ventas .list li{flex-wrap:wrap}#ventas .list li>span:first-child:not(:only-child){flex:1 1 190px;min-width:0}
 .prueba{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:12px 18px;background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}.prueba span{flex:1 1 240px}.prueba.fin{background:#7d2415;color:#fff}.prueba.fin .btn{background:#fff;color:#101113}
+
+/* Portada más baja en el celular: los servicios se ven al abrir */
+@media(max-width:860px){.cover{height:104px}}
+/* Agenda simple: el título abre el calendario y el resumen va debajo */
+.ag{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:14px}.ag .fe{position:relative;flex:1;min-width:0;text-align:center}.ag .fe h1{margin:0}.ag .fe small{display:block;color:var(--mut);margin-top:3px}.ag .fe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}.ag .fe:focus-within{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}.ag .x{flex:none}.nh{display:flex;gap:8px;margin-bottom:14px}.nh .btn:first-child{flex:1}.falta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 6px 0 16px;margin-bottom:14px;border-radius:12px;background:var(--pane);color:var(--ink);text-decoration:none;font-weight:600}.falta svg{flex:none}
+@media(max-width:699px){.grid .h{display:none}}
+@media(min-width:700px){.ag{justify-content:flex-start}.ag .fe{flex:0 0 auto;min-width:260px}.nh .btn:first-child{flex:0 0 auto}}

@@ -97,7 +97,7 @@ async function partir() {
   function textos(q) {
     for (const s of pasos) { const d = +s.dataset.d, h = +s.dataset.h, o = d ? tr(q, d - .002, d + .011) : 1, f = h > 1 ? 1 : 1 - tr(q, h, h + .010), v = o * f; s.style.opacity = v; s.style.visibility = v > .02 ? 'visible' : 'hidden'; s.style.pointerEvents = v > .6 ? '' : 'none'; }
     for (const e of tel) { const c = e.dataset.t === 'c', a = su(c ? tr(q, .445, .48) : tr(q, .94, .975)), b = c ? su(tr(q, .512, .53)) : 0; e.style.visibility = a && b < 1 ? 'visible' : 'hidden'; e.style.transform = movil ? `translateY(${(1 - a + b) * 80}vh)` : `translateY(calc(-50% + ${(1 - a + b * -1) * 100}vh))`; }
-    hd.classList.toggle('cl', q > .537);
+    hd.classList.toggle('cl', q > .537); const e = $('.pr', hd), u = q > .537 ? 'comprar?t=glow' : 'comprar'; if (e && e.getAttribute('href') !== u) e.setAttribute('href', u);
   }
   function pintar() {
     x.setTransform(D, 0, 0, D, 0, 0); x.fillStyle = '#08090b'; x.fillRect(0, 0, W, H);
@@ -107,7 +107,10 @@ async function partir() {
   const avance = () => lim(-rec.getBoundingClientRect().top / (rec.offsetHeight - H));
   function cuadro() { const dif = meta - p; if (p < 0 || Math.abs(dif) < .00008) { p = meta; pintar(); corre = 0; return; } p += dif * .16; pintar(); corre = requestAnimationFrame(cuadro); }
   function pedir() { meta = avance(); hd.classList.toggle('fu', rec.getBoundingClientRect().bottom < 60); if (!corre) corre = requestAnimationFrame(cuadro); }
+  $$('[data-ir]').forEach(b => b.onclick = () => scrollTo({ top: rec.offsetTop + b.dataset.ir * (rec.offsetHeight - H), behavior: 'instant' }));
   addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', () => { if (cua.clientWidth !== W || Math.abs(cua.clientHeight - H) > 1) medir(); }); medir();
   if (location.hash) $(location.hash)?.scrollIntoView();
 }
+// Sin movimiento, los botones llevan a la parte de cada rubro
+$$('[data-ir]').forEach((b, i) => b.onclick = () => $$('.pa.' + (i ? 'gl' : 'cu'))[i ? 0 : 1].scrollIntoView());
 if (!quieto) partir().catch(() => document.body.classList.add('quieto'));

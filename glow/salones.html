@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es-CL"><head><meta charset="utf-8">
+<html class="pal" lang="es-CL"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Level Glow | App de reservas para salones de belleza y uñas</title><link rel="canonical" href="https://agenda-lvlup.lvlcutz.workers.dev/glow/salones">
 <meta name="description" content="Level Glow es la app de reservas para salones de uñas, pestañas, cejas y peluquería en Chile, con pagos y tarjeta de sellos a tu nombre."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Level Glow", "url": "https://agenda-lvlup.lvlcutz.workers.dev/glow/salones", "description": "Level Glow es la app de reservas para salones de uñas, pestañas, cejas y peluquería en Chile, con pagos y tarjeta de sellos a tu nombre.", "inLanguage": "es-CL", "about": {"@type": "Brand", "name": "Level Glow"}, "publisher": {"@type": "Organization", "@id": "https://agenda-lvlup.lvlcutz.workers.dev/#levelapp", "name": "Level App", "url": "https://agenda-lvlup.lvlcutz.workers.dev/level"}}</script>
 <meta property="og:title" content="Level Glow para salones de belleza"><meta property="og:description" content="Reservas, pagos y sellos en una app con la marca de tu salón."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/glow/img/portada-venta.jpg">
-<meta name="theme-color" content="#f9cfdc"><link rel="icon" href="img/icon-192.png"><link rel="stylesheet" href="css/app.css">
+<meta name="theme-color" content="#e6d5cd"><link rel="icon" href="img/icon-192.png"><link rel="stylesheet" href="css/app.css">
 <style>
 /* La página usa siempre el rosado de Level Glow; los colores que se prueban cambian solo el celular */
 .pg h1{font-size:clamp(50px,7vw,92px);line-height:.98;max-width:10ch}.pg h2{font-size:clamp(38px,4.6vw,60px);max-width:14ch;line-height:1.02}.pg h3{font-size:20px;margin-bottom:6px}
@@ -32,6 +32,8 @@ details{border-top:1px solid color-mix(in srgb,var(--ink) 25%,#0000);padding:12p
 .obr{display:flex;gap:14px;overflow-x:auto;padding-bottom:70px!important;scrollbar-width:none}.obr img{flex:1 0 150px;width:150px;aspect-ratio:.76;object-fit:cover;border-radius:12px}
 .stage .card{box-shadow:0 0 0 6px #fff,0 40px 60px -40px var(--brass)}
 @media(max-width:940px){.nw{grid-template-columns:minmax(0,1fr);gap:26px}.obr{padding-bottom:50px!important}.demo .mano{transform:scale(1.08)}}
+[data-precios] .duo{grid-template-columns:minmax(0,1fr);gap:26px}[data-precios] .lead{margin-bottom:0}
+:root{--pcf:#7d3f47;--pcr:14px}html.pal{--card:#ead0c9;--brass:#8c4a52;--acc:#8c4a52;--ink:#33211f;--mut:#6b524e;--namec:#33211f;--oncard:#33211f;--onbrass:#fff;--bg:#f8efeb;--pa:#f8efeb;--pb:#f8efeb}
 </style></head><body class="pg">
 <div class="bn"><img src="img/fachada.webp" alt="" width="2000" height="900"><header class="in nav"><span class="lc">Level Glow</span><a href="./#panel">Entrar a mi panel</a></header>
 <div class="in cp"><h1>Tu salón en el celular de cada clienta</h1><p class="lead">Reservan, pagan y juntan sellos en una app con tu nombre, tu logo y tus colores. Sin descargar nada.</p>
@@ -51,7 +53,7 @@ details{border-top:1px solid color-mix(in srgb,var(--ink) 25%,#0000);padding:12p
 <div><h3>Reseñas reales</h3><p>Solo opina quien ya se atendió. Tú puedes responder a cada una.</p></div>
 <div><h3>Gift cards</h3><p>Para cumpleaños o el Día de la Madre. Tú controlas el saldo de cada una.</p></div></div></div></section>
 <section class="sec dk"><div class="in duo"><h2>La dejamos funcionando contigo</h2><ol><li><h3>Nos cuentas cómo trabajas</h3><p>Servicios, precios, horarios y equipo.</p></li><li><h3>Configuramos tu salón</h3><p>Con tu logo, tus colores y tu propio link.</p></li><li><h3>Empiezas a recibir reservas</h3><p>Compartes el link en Instagram y pones el QR en el local.</p></li></ol></div></section>
-<section class="sec" data-precios hidden><div class="in duo"><div><h2>Un solo pago</h2><p class="lead">Pagas por el tiempo que elijas. No se renueva ni se cobra solo, y no cobramos comisión por reserva.</p></div><div data-lista></div></div></section>
+<section class="sec" data-precios hidden><div class="in duo"><div><h2>Un solo pago, sin sorpresas</h2><p class="lead">Todos los planes traen lo mismo. No se renueva ni se cobra solo, y no cobramos comisión por reserva.</p></div><div data-lista></div></div></section>
 <section class="sec" id="contacto"><div class="in go"><div><h2>Míralo funcionando con tu salón</h2><p class="lead">Déjanos tus datos y te escribimos por WhatsApp para mostrártelo.</p>
 <details><summary>¿Mis clientas tienen que descargar algo?</summary><p>No. Abren tu link y reservan. Si quieren, lo guardan en su pantalla de inicio con tu logo y tu nombre.</p></details>
 <details><summary>¿Sirve si trabajo sola?</summary><p>Sí. Puedes usarla con una sola agenda y sumar especialistas cuando las tengas.</p></details>
@@ -67,7 +69,7 @@ import { walletCard, run, $, $$, TONOS } from './js/util.js';
 import { api } from './js/api.js';
 import { fiesta } from './js/vivo.js';
 // Muestra: nombre y colores cambian al instante en el celular y en la tarjeta
-const PAL = [['Rosa pastel', '#f9cfdc', '#a63a6d', '#47233a', '#fff'], ['Lavanda y ciruela', '#e3d8f0', '#6a3a7c', '#47233a', '#fff'], ['Durazno y terracota', '#fbdccb', '#a8432f', '#47233a', '#fff'], ['Menta y bosque', '#d3e8de', '#24604c', '#47233a', '#fff'], ['Vino y rosa', '#5b1a36', '#f3b9c8', '#fff', '#47233a']];
+const PAL = [['Rosado cerámica', '#ead0c9', '#8c4a52', '#33211f', '#fff'], ['Rosa pastel', '#f9cfdc', '#a63a6d', '#47233a', '#fff'], ['Lavanda y ciruela', '#e3d8f0', '#6a3a7c', '#47233a', '#fff'], ['Durazno y terracota', '#fbdccb', '#a8432f', '#47233a', '#fff'], ['Menta y bosque', '#d3e8de', '#24604c', '#47233a', '#fff'], ['Vino y rosa', '#5b1a36', '#f3b9c8', '#fff', '#47233a']];
 const name = () => $('#pn').value.trim() || 'Casa Pétalo';
 function draw() {
   $('#nm').textContent = name();
