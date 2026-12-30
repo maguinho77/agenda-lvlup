@@ -3,11 +3,11 @@ import { $, esc, money, plural, cap, store, fphone, wa, toast, run, modal, close
 import { api, auth } from './api.js';
 import { instalar, instalada } from './inicio.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
-import { cargaVentas, ventasHtml, actsVentas } from './ventas.js';
+import { cargaVentas, ventasHtml, actsVentas, pruebas } from './ventas.js';
 const app = $('#app'), APP = { name: 'Level Admin', icon: 'img/admin/icon-180.png' }, first = n => String(n).trim().split(/\s+/)[0];
 const NAV = [['ventas', 'card', 'Ventas'], ['locales', 'scissors', 'Locales'], ['estadisticas', 'bars', 'Estadísticas'], ['interesados', 'people', 'Interesados']];
 let me, view, L, S, G = [], leads = [], visto = 0;
-const glow = s => G.includes(s.id), base = g => location.origin + (g ? '/glow/' : '/');
+const enPrueba = id => pruebas().find(t => t.biz === id), glow = s => G.includes(s.id), base = g => location.origin + (g ? '/glow/' : '/');
 
 async function abrir() {
   theme(); if (!auth.in()) return login();
@@ -36,7 +36,7 @@ function pinta() {
 function locales() {
   return `<div class="hd"><h1>${plural(L.shops.length, 'local', 'locales')}</h1><div class="row tight"><button class="btn" data-act="mine">${ico.plus} Crear local</button><button class="btn alt" data-act="code">Código para un cliente</button></div></div><div class="g2"><section class="pane"><h2>Tus locales</h2><ul class="list">${L.shops.map(s => {
     const e = de(s.id), mio = !!e?.mine, u = `${base(glow(s))}?b=${encodeURIComponent(s.slug)}`;
-    return `<li><span><b>${esc(s.name)}</b>${s.active ? '' : ' <span class="tag bad">En pausa</span>'}<br><small class="mut">${glow(s) ? 'Salón' : 'Barbería'} ${mio ? glow(s) ? 'tuyo' : 'tuya' : 'de un cliente'}, desde el ${dia(s.created)}<br>${plural(s.month, 'reserva', 'reservas')} en 30 días</small></span><span class="row tight" style="justify-content:flex-end"><a class="btn alt" href="${esc(mio ? u + '&panel=1#panel-agenda' : u)}">${mio ? 'Abrir panel' : 'Ver página'}</a><button class="btn alt" data-act="mas" data-id="${s.id}" aria-label="Más opciones de ${esc(s.name)}">Más</button></span></li>`;
+    return `<li><span><b>${esc(s.name)}</b>${s.active ? '' : ' <span class="tag bad">En pausa</span>'}${enPrueba(s.id) ? ` <span class="tag gold">${new Date(enPrueba(s.id).until) > new Date() ? 'En prueba' : 'Prueba terminada'}</span>` : ''}<br><small class="mut">${glow(s) ? 'Salón' : 'Barbería'} ${mio ? glow(s) ? 'tuyo' : 'tuya' : 'de un cliente'}, desde el ${dia(s.created)}<br>${plural(s.month, 'reserva', 'reservas')} en 30 días</small></span><span class="row tight" style="justify-content:flex-end"><a class="btn alt" href="${esc(mio ? u + '&panel=1#panel-agenda' : u)}">${mio ? 'Abrir panel' : 'Ver página'}</a><button class="btn alt" data-act="mas" data-id="${s.id}" aria-label="Más opciones de ${esc(s.name)}">Más</button></span></li>`;
   }).join('') || '<li class="mut">Todavía no hay locales.</li>'}</ul></section><section class="pane"><h2>Códigos sin usar</h2><p class="mut">Cada código sirve una vez y crea un local nuevo.</p><ul class="list">${L.codes.map(k => `<li><span><b>${esc(k.code)}</b><br><small class="mut">${esc(k.note) || 'Sin nota'}</small></span><button class="btn alt" data-act="cp" data-t="${esc(k.code)}">Copiar</button></li>`).join('') || '<li class="mut">No hay códigos pendientes.</li>'}</ul></section></div>`;
 }
 function interesados() {

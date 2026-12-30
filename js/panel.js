@@ -44,9 +44,14 @@ export async function panel(el, h, slug) {
   if (!DEMO && !EMBED) { const w = new URL(location.href); w.searchParams.set('b', P.slug); w.searchParams.set('panel', '1'); if (w.href !== location.href) history.replaceState(null, '', w); }
   day ??= nowIn(P.tz).d; view = VIEWS[vw] ? vw : 'agenda'; tab = view === 'ajustes' && sub || null; if (view !== 'ajustes') guiding = null; if (view === 'guia' && !owner()) view = 'agenda'; if (view === 'plataforma' && !me.platform) view = 'agenda';
   root.innerHTML = `<div class="mtop">${me.shops.length > 1 ? `<select data-act="shop" aria-label="Cambiar de barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : `<span class="big">${esc(P.name)}</span>`}<span>${me.platform ? `<a href="${ADMIN}">Administrador</a>` : ''}<a href="#reservar">Ver mi página</a></span></div>
-  <div class="pn"><aside class="side">${pic(P.logo, 'logo', P.name)}<div class="big">${esc(P.name)}</div><nav aria-label="Panel">${NAV.map(([id, i, l]) => `<a href="#panel-${id}"${id === (view === 'guia' ? 'ajustes' : view) ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`).join('')}</nav><div class="sp"></div>
+  ${prueba()}<div class="pn"><aside class="side">${pic(P.logo, 'logo', P.name)}<div class="big">${esc(P.name)}</div><nav aria-label="Panel">${NAV.map(([id, i, l]) => `<a href="#panel-${id}"${id === (view === 'guia' ? 'ajustes' : view) ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`).join('')}</nav><div class="sp"></div>
   ${me.shops.length > 1 ? `<select data-act="shop" aria-label="Barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}${me.platform ? `<a class="lk" href="${ADMIN}">Administrador</a>` : ''}<a class="lk" href="#reservar">Ver página de reservas</a><button class="lk" data-act="out">Cerrar sesión</button></aside><main class="main" id="v"></main></div>`;
   const my = ++nav; await VIEWS[view](); if (my !== nav) return; clearInterval(newsTimer); since = null; news(); newsTimer = setInterval(news, 25000);
+}
+// Prueba gratis: cuánto queda y dónde pagar el plan. Solo la ve el dueño
+function prueba() {
+  if (!P.trial_until || !owner() || DEMO) return ''; const q = new Date(P.trial_until) - Date.now(), d = Math.ceil(q / 864e5), u = (/(^|\.)agenda-lvlup\./.test(location.hostname) || !/workers\.dev$/.test(location.hostname) ? '' : 'https://agenda-lvlup.lvlcutz.workers.dev') + '/comprar?renueva=' + encodeURIComponent(P.slug);
+  return `<div class="prueba${q > 0 ? '' : ' fin'}" role="status"><span>${q > 0 ? `<b>${d === 1 ? 'Te queda 1 día de prueba.' : `Te quedan ${d} días de prueba.`}</b> Paga tu plan cuando quieras, no pierdes los días que te quedan.` : '<b>Tu prueba terminó.</b> Tu página no recibe reservas en línea. Paga tu plan y vuelve al instante, con todo guardado.'}</span><a class="btn" href="${esc(u)}">Pagar mi plan</a></div>`;
 }
 // Avisa de reservas en línea, cancelaciones y cambios de hora del cliente para cualquier día, desde cualquier sección del panel
 async function news() {
