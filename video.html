@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Level App en 38 segundos</title><meta name="robots" content="noindex"><meta name="description" content="Reservas y recordatorios en línea para barberías y salones de belleza.">
-<meta property="og:title" content="Level App en 38 segundos"><meta property="og:description" content="Reservas y recordatorios en línea para barberías y salones de belleza."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/img/muestra/video-previa.jpg"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600">
+<meta property="og:title" content="Level App en 38 segundos"><meta property="og:description" content="Reservas y recordatorios en línea para barberías y salones de belleza."><meta property="og:type" content="website"><meta property="og:image" content="https://agenda-lvlup.lvlcutz.workers.dev/img/muestra/video-previa.jpg?v=2"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600">
 <meta name="theme-color" content="#08090b"><link rel="icon" type="image/svg+xml" href="img/level/icono.svg">
 <style>
 @font-face{font-family:Inter;src:url(fonts/texto.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -9,8 +9,8 @@
 video{display:block;width:min(100%,calc(82svh * .5625));aspect-ratio:9/16;background:#08090b}
 .rw{display:flex;gap:12px;width:min(440px,100% - 40px)}a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:0 12px;border:2px solid #fff;background:#fff;color:#101113;font-weight:600;letter-spacing:-.015em;text-decoration:none}a+a{background:none;color:#fff;border-color:#ffffff80}:focus-visible{outline:3px solid #6bb4ff;outline-offset:3px}
 </style></head><body>
-<video controls playsinline preload="metadata" poster="img/muestra/video.jpg" src="img/muestra/level-app.mp4" aria-label="Video de presentación de Level App, 38 segundos: Level Cutz para barberías y Level Glow para salones"></video>
+<video controls playsinline preload="metadata" poster="img/muestra/video.jpg?v=2" src="img/muestra/level-app.mp4?v=2" aria-label="Video de presentación de Level App, 38 segundos: Level Cutz para barberías y Level Glow para salones"></video>
 <div class="rw"><a href="level">Conocer Level App</a><a href="level#pedir">Pedir demo</a></div>
 <script>/* iPhone necesita el video completo si el servidor no lo entrega por partes */
-fetch('img/muestra/level-app.mp4').then(r=>r.ok?r.blob():0).then(b=>{const v=document.querySelector('video');if(b&&v.paused&&!v.currentTime)v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{})</script>
+fetch('img/muestra/level-app.mp4?v=2').then(r=>r.ok?r.blob():0).then(b=>{const v=document.querySelector('video');if(b&&v.paused&&!v.currentTime)v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{})</script>
 </body></html>
