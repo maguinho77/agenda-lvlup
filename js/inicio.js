@@ -2,7 +2,7 @@
 import { DEMO, EMBED, $, esc, modal, closeModal } from './util.js';
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 let evt; addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; });
-const icono = s => DEMO && s ? `img/demo/${s.slug}.png` : s?.icon_v ? `app/${s.slug}/${s.icon_v}.png` : 'img/icon-180.png';
+const icono = s => s?.icon || (DEMO && s ? `img/demo/${s.slug}.png` : s?.icon_v ? `app/${s.slug}/${s.icon_v}.png` : 'img/icon-180.png');
 // Sin local (acceso y administrador general) quedan el nombre y el logo de Level Cutz
 export function homeApp(s, enPanel) {
   if (EMBED) return;

@@ -14,6 +14,8 @@ const biz = x => ({ p_biz: P.id, ...x });
 const NAV = [['agenda', 'cal', 'Agenda'], ['clientes', 'people', 'Clientes'], ['sellos', 'card', 'Sellos'], ['resumen', 'bars', 'Resumen'], ['ajustes', 'gear', 'Ajustes']];
 const VIEWS = { agenda, clientes, sellos, resumen, ajustes, plataforma, guia };
 
+// Lo de la plataforma vive en su propia app, /admin. En la demostración sigue dentro del panel
+const ADMIN = DEMO || EMBED ? '#panel-plataforma' : 'admin';
 let desdeIcono = new URLSearchParams(location.search).has('panel');
 export async function panel(el, h, slug) {
   const [vw, sub] = h.slice(6).split('-');
@@ -27,6 +29,7 @@ export async function panel(el, h, slug) {
   if (!root.querySelector('.pn')) root.innerHTML = '<p class="load">Abriendo el panel…</p>'; bind(root, acts);
   try { me = await api('ag_me'); } catch (e) { if (!auth.in()) { toast(e.message, true); return login(); } throw e; }
   if (!me.shops.length && !me.platform) return useCode();
+  if (me.platform && ADMIN === 'admin' && (vw === 'plataforma' || !me.shops.length)) return location.replace(ADMIN);
   if (me.shops.some(s => s.role === 'owner') || me.platform) renew('staff', 'x', 'push-staff', {});
   if (!me.shops.length) { // administrador general que ya traspasó sus barberías
     P = null; view = 'plataforma'; theme({}); root.innerHTML = `<div class="top"><div class="in bar2"><span class="lc" role="img" aria-label="Level Cutz"></span><button data-act="out">Cerrar sesión</button></div><div class="pole"></div></div><main class="main" id="v" style="margin:0 auto"></main>`; return plataforma();
@@ -40,9 +43,9 @@ export async function panel(el, h, slug) {
   // El ícono guardado abre el panel de este local
   if (!DEMO && !EMBED) { const w = new URL(location.href); w.searchParams.set('b', P.slug); w.searchParams.set('panel', '1'); if (w.href !== location.href) history.replaceState(null, '', w); }
   day ??= nowIn(P.tz).d; view = VIEWS[vw] ? vw : 'agenda'; tab = view === 'ajustes' && sub || null; if (view !== 'ajustes') guiding = null; if (view === 'guia' && !owner()) view = 'agenda'; if (view === 'plataforma' && !me.platform) view = 'agenda';
-  root.innerHTML = `<div class="mtop">${me.shops.length > 1 ? `<select data-act="shop" aria-label="Cambiar de barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : `<span class="big">${esc(P.name)}</span>`}<span>${me.platform ? '<a href="#panel-plataforma">Barberías</a>' : ''}<a href="#reservar">Ver mi página</a></span></div>
+  root.innerHTML = `<div class="mtop">${me.shops.length > 1 ? `<select data-act="shop" aria-label="Cambiar de barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : `<span class="big">${esc(P.name)}</span>`}<span>${me.platform ? `<a href="${ADMIN}">Administrador</a>` : ''}<a href="#reservar">Ver mi página</a></span></div>
   <div class="pn"><aside class="side">${pic(P.logo, 'logo', P.name)}<div class="big">${esc(P.name)}</div><nav aria-label="Panel">${NAV.map(([id, i, l]) => `<a href="#panel-${id}"${id === (view === 'guia' ? 'ajustes' : view) ? ' aria-current="page"' : ''}>${ico[i]}<span>${l}</span></a>`).join('')}</nav><div class="sp"></div>
-  ${me.shops.length > 1 ? `<select data-act="shop" aria-label="Barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}${me.platform ? '<a class="lk" href="#panel-plataforma">Barberías de la plataforma</a>' : ''}<a class="lk" href="#reservar">Ver página de reservas</a><button class="lk" data-act="out">Cerrar sesión</button></aside><main class="main" id="v"></main></div>`;
+  ${me.shops.length > 1 ? `<select data-act="shop" aria-label="Barbería">${me.shops.map(s => `<option value="${s.id}"${s.id === P.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}${me.platform ? `<a class="lk" href="${ADMIN}">Administrador</a>` : ''}<a class="lk" href="#reservar">Ver página de reservas</a><button class="lk" data-act="out">Cerrar sesión</button></aside><main class="main" id="v"></main></div>`;
   const my = ++nav; await VIEWS[view](); if (my !== nav) return; clearInterval(newsTimer); since = null; news(); newsTimer = setInterval(news, 25000);
 }
 // Avisa de reservas en línea, cancelaciones y cambios de hora del cliente para cualquier día, desde cualquier sección del panel

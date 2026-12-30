@@ -215,7 +215,7 @@ select ag_move(pg_temp.g('gt'),pg_temp.g('gd')::date,660); select pg_temp.ok(pg_
 select ag_cancel(pg_temp.g('gt')); select pg_temp.ok(pg_temp.u() like 'staff|Hora cancelada|Paz Mora: Esmaltado permanente con Cami, % a las 11:00.|/?b=casa-petalo&aviso=%','salón: aviso de cancelación');
 reset role; select pg_temp.ok((select count(*)=1 from jsonb_array_elements(ag_push_claim()->'items') x where x->>'endpoint'='https://web.push.apple.com/glow' and x->>'title'='Hora cancelada'),'el aviso sale solo al celular del salón');
 -- Interesados: aviso al celular de quien administra la plataforma, aunque ya no tenga barberías
-select pg_temp.z(); set role anon; select ag_lead('Rosa','Barber Rosa','955556666','',true); select pg_temp.ok(pg_temp.u() like 'lead|Piden una demostración|Rosa, de Barber Rosa. Toca%|/?aviso=1#panel-plataforma','aviso de interesado: '||pg_temp.u());
+select pg_temp.z(); set role anon; select ag_lead('Rosa','Barber Rosa','955556666','',true); select pg_temp.ok(pg_temp.u() like 'lead|Piden una demostración|Rosa, de Barber Rosa. Toca%|/admin#interesados','aviso de interesado: '||pg_temp.u());
 reset role; select pg_temp.ok((select jsonb_agg(x->>'endpoint')='["https://web.push.apple.com/due"]' from jsonb_array_elements(ag_push_claim()->'items') x),'llega solo al administrador, no a otros dueños');
 set role authenticated; select pg_temp.como('00000000-0000-0000-0000-000000000001'); select ag_push_off('https://web.push.apple.com/due'); set role anon; select ag_lead('Luz','Salón Luz','955557777','Level Glow',true); select pg_temp.ok(pg_temp.u()='','apagadas no avisa');
 set role authenticated; reset role; delete from ag_members where user_id='00000000-0000-0000-0000-000000000001'; set role authenticated;
