@@ -31,4 +31,6 @@ legend,label.la{display:block;font-weight:600;font-size:16px;margin:20px 0 8px}l
 <header class="in hd"><a href="level" aria-label="Level App"><img src="img/level/nombre.png" alt="Level App" width="122" height="30"></a><a id="ay" href="https://wa.me/56934836870?text=Hola%2C%20tengo%20una%20duda%20para%20contratar%20Level%20App." target="_blank" rel="noopener">Tengo una duda</a></header>
 <main class="in" id="m" aria-live="polite"><p>Cargando…</p></main>
 <footer class="in ft"><span>Level App, reservas en línea</span><a href="https://www.instagram.com/levelapp.cl" target="_blank" rel="noopener">@levelapp.cl</a><a href="privacidad.html">Privacidad</a></footer>
-<script src="js/config.js"></script><script type="module" src="js/comprar.js"></script></body></html>
+<script src="js/config.js"></script><script>/* Si algo no carga, la persona puede reintentar o escribir: nunca queda pegada en "Cargando" */
+function falloCarga(){var m=document.getElementById('m');if(/^\s*Cargando/.test(m.textContent))m.innerHTML='<div class="fin"><h1>No pudimos cargar</h1><p class="le">Puede ser tu conexión. Intenta de nuevo o escríbenos y te ayudamos.</p><div class="rw"><button class="bt" onclick="location.reload()">Reintentar</button><a class="bt s" href="https://wa.me/56934836870?text=Hola%2C%20quiero%20contratar%20Level%20App%20para%20mi%20local." target="_blank" rel="noopener">Escribir por WhatsApp</a></div></div>'}
+setTimeout(falloCarga,12000)</script><script type="module" src="js/comprar.js" onerror="falloCarga()"></script></body></html>
