@@ -41,7 +41,7 @@ details{border-top:1px solid var(--line);padding:12px 0;max-width:520px}summary{
 </style></head><body class="pg">
 <div class="bn"><img src="img/fachada.webp" alt="" width="2000" height="900"><header class="in nav"><span class="lc" role="img" aria-label="Level Cutz"></span><a href="./#panel">Entrar a mi panel</a></header>
 <div class="in cp"><h1>Tu barbería en el celular de cada cliente</h1><p class="lead">Reservan, pagan y juntan sellos en una app con tu nombre, tu logo y tus colores. Sin descargar nada.</p>
-<div class="row tight"><a class="btn" href="#contacto">Pedir demostración</a><a class="btn alt" href="./?demo">Ver una barbería de ejemplo</a></div></div></div>
+<div class="row tight"><a class="btn" href="#contacto">Pedir demostración</a><a class="btn alt" href="./?demo">Ver una barbería de ejemplo</a><a class="btn alt" href="comprar" data-venta hidden>Contratar en línea</a></div></div></div>
 <main><section class="sec"><div class="in hg"><div><h2>Mírala con el nombre de tu barbería</h2><p class="lead">Escríbelo y elige tus colores. Tus clientes verán tu marca, no la nuestra.</p>
 <div class="try"><label for="pn">Nombre de tu barbería</label><input id="pn" maxlength="28" autocomplete="off" placeholder="Barbería El Filo"><div class="sw" id="sw" role="group" aria-label="Colores de la muestra"></div></div></div>
 <div class="stage app" id="st" aria-hidden="true">
@@ -85,4 +85,4 @@ let own = false; $('#l2').oninput = () => own = true;
 $('#pn').oninput = () => { draw(); if (!own) $('#l2').value = $('#pn').value.trim(); };
 draw(); color(0);
 $('#f').onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); run(e.target.querySelector('[type=submit]'), async () => { await api('ag_lead', { p_name: v.name, p_shop: v.shop, p_phone: v.phone, p_note: '', p_consent: true }); e.target.hidden = true; $('#ok').hidden = false; $('#ok').textContent = `Listo, ${v.name.trim().split(' ')[0]}. Te escribiremos por WhatsApp para coordinar.`; }); };
-</script></body></html>
+</script><script type="module" src="js/venta.js"></script></body></html>

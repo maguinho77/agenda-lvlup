@@ -35,7 +35,7 @@ details{border-top:1px solid color-mix(in srgb,var(--ink) 25%,#0000);padding:12p
 </style></head><body class="pg">
 <div class="bn"><img src="img/fachada.webp" alt="" width="2000" height="900"><header class="in nav"><span class="lc">Level Glow</span><a href="./#panel">Entrar a mi panel</a></header>
 <div class="in cp"><h1>Tu salón en el celular de cada clienta</h1><p class="lead">Reservan, pagan y juntan sellos en una app con tu nombre, tu logo y tus colores. Sin descargar nada.</p>
-<div class="row tight"><a class="btn" href="#contacto">Pedir demostración</a><a class="btn alt" href="./?demo=nailspot">Ver un salón de ejemplo</a></div></div></div>
+<div class="row tight"><a class="btn" href="#contacto">Pedir demostración</a><a class="btn alt" href="./?demo=nailspot">Ver un salón de ejemplo</a><a class="btn alt" href="../comprar?t=glow" data-venta hidden>Contratar en línea</a></div></div></div>
 <main><section class="sec"><div class="in hg"><div><h2>Míralo con el nombre de tu salón</h2><p class="lead">Escríbelo y elige tus colores. Tus clientas verán tu marca, no la nuestra.</p>
 <div class="try"><label for="pn">Nombre de tu salón</label><input id="pn" maxlength="28" autocomplete="off" placeholder="Casa Pétalo"><div class="sw" id="sw" role="group" aria-label="Colores de la muestra"></div></div></div>
 <div class="stage" id="st" aria-hidden="true">
@@ -88,4 +88,4 @@ $('#fr').innerHTML = TONOS.map(([n, c]) => `<button type="button" data-k="${n}" 
 const tono = n => { const m = $('#mano'); m.innerHTML = mano; m.style.setProperty('--t', bg(TONOS.find(t => t[0] === n)[1])); $('#tnn').textContent = 'Nota para ti: tono ' + n.toLowerCase() + '.'; $$('#fr button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === n)); };
 $('#fr').onclick = e => { const b = e.target.closest('button'); if (b) tono(b.dataset.k); }; tono('Rosa chicle');
 $('#f').onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); run(e.target.querySelector('[type=submit]'), async () => { await api('ag_lead', { p_name: v.name, p_shop: v.shop, p_phone: v.phone, p_note: 'Level Glow', p_consent: true }); e.target.hidden = true; $('#ok').hidden = false; $('#ok').textContent = `Listo, ${v.name.trim().split(' ')[0]}. Te escribiremos por WhatsApp para coordinar.`; fiesta(); }); };
-</script></body></html>
+</script><script type="module" src="../js/venta.js"></script></body></html>

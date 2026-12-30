@@ -36,6 +36,8 @@ export async function pay(body, withUser) {
   if (DEMO) return demo('ag_demo_pay', body);
   return call('/functions/v1/ag-pay', body, withUser ? await token() : null);
 }
+// Venta automática de la app: solo la usa quien administra la plataforma
+export const venta = async body => call('/functions/v1/ag-sale', body, await token());
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },
