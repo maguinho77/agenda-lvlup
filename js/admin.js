@@ -1,6 +1,6 @@
 // Level Admin: la app de quien administra la plataforma. Ventas, locales e interesados, sin entrar al panel de un local
 import { $, esc, money, plural, cap, store, fphone, wa, toast, run, modal, closeModal, confirmBox, bind, copy, ico, theme } from './util.js';
-import { api, auth } from './api.js';
+import { api, auth, acceso } from './api.js';
 import { instalar, instalada } from './inicio.js';
 import { canPush, turnOn, turnOff, renew } from './avisos.js';
 import { cargaVentas, ventasHtml, actsVentas, pruebas } from './ventas.js';
@@ -97,11 +97,16 @@ const acts = {
   code: () => modal('Código para un cliente', '<form data-act="sv"><label for="z1">¿Para quién es? (solo lo ves tú)</label><input id="z1" name="n" maxlength="60" placeholder="Barbería de Pedro"><button class="btn wide" style="margin-top:16px" type="submit">Crear código</button></form>', { sv: (b, v) => run(b, async () => { const k = await api('ag_admin_code', { p_note: v.n }); closeModal(); await datos(); copy(k); }) }),
   mine: crear, hv: () => anotar(),
   hx: b => { const h = S.hand.find(x => x.id === b.dataset.id); confirmBox('Borrar venta', `Se borra el registro de ${h.name} por ${money(h.amount)}. No cambia nada en su página.`, 'Borrar', async () => { await api('ag_admin_sale_del', { p_id: h.id }); await datos(); }); }, est: b => detalle(de(b.dataset.id)),
-  mas: b => { const s = local(b); modal(s.name, `<div class="row"><button class="btn" data-act="es">Estadísticas</button><button class="btn alt" data-act="hv">Anotar venta</button><button class="btn alt" data-act="cl">Copiar link</button><button class="btn alt" data-act="ac">${s.active ? 'Pausar' : 'Reactivar'}</button><button class="btn alt" data-act="tr">Traspasar</button></div>`, { es: () => detalle(de(s.id)), hv: () => anotar(s.id), cl: () => copy(`${base(glow(s))}?b=${s.slug}`), ac: x => pausar(x, s), tr: () => traspasar(s) }); }
+  mas: b => { const s = local(b); modal(s.name, `<div class="row"><button class="btn" data-act="es">Estadísticas</button><button class="btn alt" data-act="hv">Anotar venta</button><button class="btn alt" data-act="cl">Copiar link</button><button class="btn alt" data-act="ac">${s.active ? 'Pausar' : 'Reactivar'}</button>${de(s.id)?.mine ? '' : '<button class="btn alt" data-act="rc">Recuperar acceso</button>'}<button class="btn alt" data-act="tr">Traspasar</button></div>`, { rc: x => run(x, () => recuperar(s)), es: () => detalle(de(s.id)), hv: () => anotar(s.id), cl: () => copy(`${base(glow(s))}?b=${s.slug}`), ac: x => pausar(x, s), tr: () => traspasar(s) }); }
 };
 function pausar(b, s) {
   const f = async on => { await api('ag_admin_active', { p_biz: s.id, p_on: on }); await datos(); toast(on ? 'Local reactivado.' : 'Local en pausa.'); };
   s.active ? confirmBox('Pausar ' + s.name, 'No recibirá reservas en línea. Sus datos y tarjetas se conservan.', 'Pausar', () => f(false)) : run(b, async () => { await f(true); closeModal(); });
+}
+// Un cliente que olvidó su contraseña: se crea un link de un solo uso y se envía por WhatsApp
+async function recuperar(s) {
+  const r = await acceso(s.id), u = `${base(glow(s))}#clave=${r.hash}`, t = `Hola, con este link defines una contraseña nueva para el panel de ${s.name}: ${u}\n\nSirve una vez y vence en una hora. No lo compartas.`;
+  modal('Recuperar acceso', `<p>Link listo para la cuenta <b>${esc(r.email)}</b>. Sirve una vez y vence en una hora.</p><p class="note">Envíalo solo si el dueño te lo pidió. Quien tenga el link puede entrar a su panel.</p>${r.phone ? `<p class="mut">Contrató con el ${fphone(r.phone)}.</p>` : ''}<div class="row"><a class="btn" href="${wa(r.phone || '', t)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn alt" data-act="cp">Copiar mensaje</button></div>`, { cp: () => copy(t) });
 }
 function traspasar(s) {
   confirmBox('Traspasar ' + s.name, 'Se crea un código para el nuevo dueño. Cuando lo use, tendrá el control con su propio correo y contraseña, y el dueño actual dejará de ver la agenda y los clientes. Hasta entonces nada cambia.', 'Crear código', async () => {
