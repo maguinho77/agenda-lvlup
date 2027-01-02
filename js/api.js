@@ -9,7 +9,7 @@ async function call(path, body, token, method = 'POST') {
   let r; try { r = await fetch(CFG.url + path, { method, headers: { apikey: CFG.key, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) }); }
   catch { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch { }
-  if (!r.ok) { const m = j?.message || j?.msg || j?.error_description || j?.error || 'El servidor no respondió. Intenta de nuevo.'; const e = new Error(DICHO[j?.error_code] || (/Error sending/i.test(m) ? DICHO.email_address_not_authorized : '') || (/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /different from the old/i.test(m) ? 'Elige una contraseña distinta a la actual.' : m)); e.status = r.status; throw e; }
+  if (!r.ok) { const m = j?.message || j?.msg || j?.error_description || j?.error || 'El servidor no respondió. Intenta de nuevo.'; const e = new Error(DICHO[j?.error_code] || (/Error sending/i.test(m) ? DICHO.email_address_not_authorized : '') || (/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /different from the old/i.test(m) ? 'Elige una contraseña distinta a la actual.' : m)); e.status = r.status; e.code = j?.error_code; throw e; }
   return j;
 }
 const keep = j => setSes({ at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email });
@@ -35,6 +35,8 @@ export async function pay(body, withUser) {
 }
 // Venta automática de la app: solo la usa quien administra la plataforma
 export const venta = async body => call('/functions/v1/ag-sale', body, await token());
+// Link para que un cliente defina su contraseña: solo quien administra la plataforma
+export const acceso = async biz => call('/functions/v1/ag-clave', { biz }, await token());
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },
@@ -43,13 +45,20 @@ export const auth = {
   async forgot(email) { await call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname.replace(/index\.html$/, '')), { email }); },
   // Reconoce el regreso desde el correo, saca las claves de la dirección y devuelve la sección que corresponde
   link(h) {
-    if (DEMO || !/(^|&)(access_token|error_code)=/.test(h)) return h;
+    if (DEMO) return h;
+    // Link que envía el equipo de Level App por WhatsApp: trae un código de un solo uso, que se cambia por la sesión al abrirlo
+    const w = /^clave=([\w-]{20,})$/.exec(h); if (w) { rec.set({ th: w[1] }); this.aviso = ''; history.replaceState(null, '', '#clave-nueva'); return 'clave-nueva'; }
+    if (!/(^|&)(access_token|error_code)=/.test(h)) return h;
     const q = Object.fromEntries(new URLSearchParams(h)), ok = q.type === 'recovery' && q.access_token, to = ok ? 'clave-nueva' : 'clave';
     rec.set(ok ? { access_token: q.access_token, refresh_token: q.refresh_token, expires_in: q.expires_in } : null); this.aviso = ok ? '' : VENCIDO;
     history.replaceState(null, '', '#' + to); return to;
   },
   // Correo de la cuenta del link, o null si no hay un link vigente
-  async recovering() { const r = rec.get(); if (!r) return null; try { return (await call('/auth/v1/user', undefined, r.access_token, 'GET')).email; } catch (e) { throw caduca(e); } },
+  async recovering() {
+    let r = rec.get(); if (!r) return null;
+    if (r.th) { try { const j = await call('/auth/v1/verify', { type: 'recovery', token_hash: r.th }); rec.set(r = { access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in }); } catch (e) { if (e.status) e.status = 403; throw caduca(e); } }
+    try { return (await call('/auth/v1/user', undefined, r.access_token, 'GET')).email; } catch (e) { throw caduca(e); }
+  },
   async reset(p) { const r = rec.get(); if (!r) throw caduca({ status: 401 }); let user; try { user = await call('/auth/v1/user', { password: p }, r.access_token, 'PUT'); } catch (e) { throw caduca(e); } rec.set(null); keep({ ...r, user }); },
   async logout() { if (DEMO) return store.set('in', false); const t = ses?.at; setSes(null); try { await call('/auth/v1/logout?scope=local', {}, t); } catch { } }
 };

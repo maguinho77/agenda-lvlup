@@ -81,13 +81,15 @@ function login() {
   const ok = () => { go('panel-agenda'); };
   bind(root, { dm: b => run(b, async () => { await auth.login(); ok(); }), in: (b, v) => run(b, async () => { await auth.login(v.email.trim(), v.password); ok(); }) });
 }
+const olvido = '<p class="mut">¿No te llega? <a href="' + wa('56934836870', 'Hola, olvidé la contraseña de mi panel de Level Glow. Mi local es: ') + '" target="_blank" rel="noopener">Pídenos un link por WhatsApp</a>.</p>';
 // Recuperar la contraseña: pedir el correo y, al volver desde su link, definir una nueva
 function forgot() {
   theme(); const av = auth.aviso; auth.aviso = '';
   root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Recupera tu contraseña</h1>${av ? `<p class="note" role="alert">${esc(av)}</p>` : ''}<p class="mut">Escribe el correo con que entras al panel y te enviaremos un link para definir una nueva.</p><form data-act="fg"><label for="fe">Correo</label><input id="fe" name="email" type="email" autocomplete="username" required><button class="btn wide" style="margin-top:16px" type="submit">Enviar correo</button></form><p style="margin-top:20px"><a href="#panel">Volver a entrar</a></p></div>`;
   bind(root, { fg: (b, v) => run(b, async () => {
-    const m = v.email.trim(); await auth.forgot(m);
-    root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Revisa tu correo</h1><p role="status">Si <b>${esc(m)}</b> tiene una cuenta, te llegará un link para definir tu contraseña nueva. Vence en una hora y sirve una sola vez.</p><p class="mut">Si no aparece en unos minutos, revisa la carpeta de spam.</p><button class="btn alt wide" data-act="again">Pedir otro correo</button><p style="margin-top:20px"><a href="#panel">Volver a entrar</a></p></div>`;
+    const m = v.email.trim(); let sin = false; try { await auth.forgot(m); } catch (e) { if (e.code !== 'email_address_not_authorized') throw e; sin = true; }
+    if (sin) { b.closest('form').outerHTML = `<p class="note" role="status">Te ayudamos por WhatsApp: escríbenos desde el número con que contrataste y te enviamos un link para definir tu contraseña nueva.</p><a class="btn wide" href="${wa('56934836870', `Hola, olvidé la contraseña de mi panel. Mi correo es ${m} y mi local es: `)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`; return; }
+    root.innerHTML = `<div class="login"><span class="lc">Level Glow</span><h1>Revisa tu correo</h1><p role="status">Si <b>${esc(m)}</b> tiene una cuenta, te llegará un link para definir tu contraseña nueva. Vence en una hora y sirve una sola vez.</p><p class="mut">Si no aparece en unos minutos, revisa la carpeta de spam.</p>${olvido}<button class="btn alt wide" data-act="again">Pedir otro correo</button><p style="margin-top:20px"><a href="#panel">Volver a entrar</a></p></div>`;
     bind(root, { again: forgot });
   }) });
 }
