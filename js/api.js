@@ -35,8 +35,6 @@ export async function pay(body, withUser) {
 }
 // Venta automática de la app: solo la usa quien administra la plataforma
 export const venta = async body => call('/functions/v1/ag-sale', body, await token());
-// Link para que un cliente defina su contraseña: solo quien administra la plataforma
-export const acceso = async biz => call('/functions/v1/ag-clave', { biz }, await token());
 export const auth = {
   in: () => DEMO ? store.get('in') : !!ses, email: () => DEMO ? 'demo' : ses?.email,
   async login(email, password) { if (DEMO) return store.set('in', true); keep(await call('/auth/v1/token?grant_type=password', { email, password })); },
